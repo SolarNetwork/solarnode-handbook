@@ -35,8 +35,8 @@ calculates the expected power at the datum's date in these steps:
     Erbs model, then _transposed_ onto the array plane with the **Transposition Model**. A POA
     reading from a sensor in the array plane is used as it is. With **Tracking** the array plane
     follows a single-axis tracker, and with **Bifacial** the irradiance on the rear of the array is
-    added, from pvlib's _infinite sheds_ model. See [Irradiance readings](#irradiance-readings) for
-    the details.
+    added, from a rear POA reading or pvlib's _infinite sheds_ model. See
+    [Irradiance readings](#irradiance-readings) for the details.
  3. **Effective irradiance:** the irradiance the cells receive. For transposed irradiance this
     excludes the direct light the module glass reflects at the sun's angle of incidence, from
     pvlib's _physical_ incidence angle modifier. A POA reading is used as the effective
@@ -46,8 +46,8 @@ calculates the expected power at the datum's date in these steps:
     air temperature and wind speed readings, or `20` °C and `1` m/s without them.
  5. **DC power:** from the PVWatts DC model. The **DC Rating**, derated for the array's age if it
     has an **Install Date**, is scaled by the effective irradiance relative to 1000 W/m^2^ and
-    corrected for the cell temperature with the **Temperature Coefficient**, less the **Loss
-    Percent**.
+    corrected for the cell temperature with the **Temperature Coefficient**, and for low light with
+    any **Low-Light Loss Percent**, less the **Loss Percent** and any **Wiring Loss Percent**.
  6. **AC power:** from the PVWatts inverter model, with the **Inverter Efficiency**, and clipped at
     the **AC Rating**.
 
@@ -58,13 +58,18 @@ module and inverter parameters.
 
 !!! note "Expected means if everything is running"
 
-	The expected power is what the array should generate if everything is running, so the model
-	does not include:
+	The expected power is what the array should generate at the inverter's output if everything is
+	running, so the model does not include:
 
 	- shading from the horizon or nearby objects, other than the flat allowance in **Loss Percent**
 	- snow, soiling that changes over time, or the spectrum of the light
-	- export limits, curtailment, or inverter and string outages
+	- [export limits](#site-export-limits), curtailment, or inverter and string outages
+	- [AC losses](#ac-losses) after the inverter, such as in cables and transformers
 	- anything that takes time, such as the modules warming up: each datum is calculated on its own
+
+	Without a **Low-Light Loss Percent**, the model also takes the modules to be as efficient in low
+	light as at 1000 W/m^2^, so the expected power reads a few percent high early and late in the
+	day and under heavy cloud.
 
 	Actual power below the expected power is a reason to look for a cause, rather than proof of a
 	fault.
@@ -72,8 +77,8 @@ module and inverter parameters.
 ### Irradiance readings
 
 The filter applies only to datum with a number for the **GHI Property**, the **POA Property**, or
-both. It leaves any other datum unchanged. A reading below `0`, such as a pyranometer's offset at
-night, is taken as `0`.
+both. It leaves any other datum unchanged, even one with a **Rear POA Property** reading. A reading
+below `0`, such as a pyranometer's offset at night, is taken as `0`.
 
 A POA sensor is in the array plane unless its **POA Sensor Tilt** or **POA Sensor Azimuth** is set to
 an orientation other than the array's. With **Tracking**, a sensor with no orientation set is taken
@@ -83,11 +88,28 @@ the array plane. The irradiance on the array then comes from:
 | Readings | Irradiance on the array | `irradiance_source` |
 |:---------|:------------------------|:--------------------|
 | GHI only | Transposed from the GHI reading. | `ghi` |
-| POA in the array plane, with or without GHI | The POA reading. The rear of a bifacial array is transposed from the GHI reading, or without one from the GHI that gives the POA reading. | `poa` |
+| POA in the array plane, with or without GHI | The POA reading. | `poa` |
 | POA at another orientation, without GHI | Transposed from the GHI that gives the POA reading at the sensor's orientation. | `ghi_from_poa` |
 | GHI, and POA at another orientation | Transposed from the GHI reading. The POA reading is not used. | `ghi` |
 
 The `irradiance_source` [result](#expressions) shows which applied to a datum.
+
+On a bifacial array, the irradiance on the rear is the **Rear POA Property** reading if the datum
+has one. Otherwise it is modelled with infinite sheds, from the GHI reading, or without one from the
+GHI that gives the POA reading. Either way it is weighted by the **Bifaciality**, **Shade Factor**,
+and **Transmission Factor**, then added to the irradiance on the front. The `irradiance_source_back`
+result shows which applied: `poa` for the reading, or `ghi` or `ghi_from_poa` for the GHI the rear
+was modelled from.
+
+!!! tip "Rear irradiance sensors"
+
+	Rear irradiance varies across the back of a row: from the top of the modules to the bottom,
+	near the mounting structure, and towards the ends of the rows. A single sensor measures one
+	point, so several rear sensors averaged into one property, such as with an
+	[Expression filter](expression.md) before this filter in a [Filter Chain](chain.md), represent
+	the array better. Even a single sensor captures changes that a fixed **Albedo** cannot, such as
+	snow or wet ground. Set the **Shade Factor** to `0` if the sensors already see the shade of the
+	mounting structure.
 
 An irradiance reading above `2000` W/m^2^, an air temperature reading outside `-60` to `70` °C, a
 module temperature reading outside `-60` to `120` °C, or a wind speed reading outside `0` to
@@ -111,6 +133,7 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | POA Property       | The name of the datum property to obtain a POA irradiance reading from, in W/m^2^, such as from a reference cell. Leave empty to use only the **GHI Property**. See [Irradiance readings](#irradiance-readings) for how the two are used. |
 | POA Sensor Tilt    | The tilt of the **POA Property** sensor in degrees from horizontal, from `-90` to `90`, if it is not in the array plane. Defaults to the array **Tilt**. |
 | POA Sensor Azimuth | The angle of the **POA Property** sensor in degrees clockwise from true north, if it is not in the array plane. Defaults to the array **Azimuth**. |
+| Rear POA Property  | The name of the datum property to obtain a rear POA irradiance reading from, in W/m^2^, such as from a reference cell on the back of the array, facing the same way as the rear of the modules. Used only when **Bifacial** is enabled, in place of the modelled rear irradiance. Leave empty to model the rear irradiance. See [Irradiance readings](#irradiance-readings) for more information. |
 | Air Temperature Property | The name of the datum property to obtain the air temperature reading from, in °C, to calculate the cell temperature. Without a reading `20` is used. Not used when the datum has a **Module Temperature Property** reading. Defaults to `temp`. |
 | Wind Speed Property | The name of the datum property to obtain the wind speed reading from, in m/s, to calculate the cell temperature. Without a reading `1` is used. Not used when the datum has a **Module Temperature Property** reading. Defaults to `wspeed`. |
 | Module Temperature Property | The name of the datum property to obtain a module back-surface temperature reading from, in °C. When the datum has this reading, the cell temperature is calculated from it instead of the air temperature and wind speed. |
@@ -134,7 +157,7 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Albedo             | The fraction of irradiance reflected by the ground, from `0` to `1`, for example `0.2` for grass or `0.8` for fresh snow. Defaults to `0.25`. Applies with or without **Bifacial**. |
 | Row Height         | The height of the PV row center above the ground, in the same units as **Row Pitch**, greater than `0` up to `100`, used when **Bifacial** is enabled. It must keep the lower edge of the modules above the ground at the **Tilt**, or at the **Maximum Angle** with **Tracking**. Defaults to `1.5`. |
 | Row Pitch          | The distance between adjacent PV rows, in the same units as **Row Height**, greater than `0` up to `1000`, used when **Bifacial** is enabled. Defaults to `5`. |
-| Shade Factor       | The fractional rear-side irradiance loss from shading by the mounting structure, from `-1` to `0`, used when **Bifacial** is enabled. Defaults to `-0.02`. |
+| Shade Factor       | The fractional rear-side irradiance loss from shading by the mounting structure, from `-1` to `0`, used when **Bifacial** is enabled. Defaults to `-0.02`. Set to `0` if a **Rear POA Property** sensor already sees that shade. |
 | Transmission Factor | The fractional rear-side irradiance loss from module features such as the junction box, from `-1` to `0`, used when **Bifacial** is enabled. Defaults to `0`. |
 | Transposition Model | The [transposition model][pvlib-transpose] to determine diffuse irradiance from the sky on a tilted surface: **Hay & Davies** (the default) or **Perez-Driesse**. With **Bifacial** enabled, **Hay & Davies** is always used. |
 | DC Rating          | The DC nameplate rating of the PV array, in W, such as the sum of the ratings of its modules. Required, here or in metadata: without it, the filter logs a warning and leaves the datum unchanged. |
@@ -144,7 +167,9 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Degradation Rate   | The annual degradation of the **DC Rating**, as a fraction from `0` to `0.1`, used with the **Install Date**. Defaults to `0.005`, or 0.5% a year. |
 | AC Rating          | The inverter AC rating, in W, where the expected power clips. Defaults to the **DC Rating** times the **Inverter Efficiency**. For an array that shares its inverter with others, leave this empty, and clip the sum of their expected power in an expression instead. See [Shared inverters](#shared-inverters) for more information. |
 | Inverter Efficiency | The nominal inverter efficiency, from `0` (exclusive) to `1`. Defaults to `0.96`. |
-| Loss Percent       | The total DC losses, in percent, from `0` to `100`, such as for soiling, shading, wiring and mismatch. Defaults to `11.42`, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running. |
+| Loss Percent       | The total DC losses, in percent, from `0` to `100`, such as for soiling, shading, wiring and mismatch. Defaults to `11.42`, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running. That includes 2% for wiring, so with a **Wiring Loss Percent** use `9.61` for the other default losses. |
+| Low-Light Loss Percent | How much lower the module efficiency is at 200 W/m^2^ than at 1000 W/m^2^, in percent, from `0` to `20`, from the module datasheet: for example `3` for a relative efficiency of 97% at 200 W/m^2^, or `5` for a 500 W module that makes 95 W at 200 W/m^2^ and 25 °C. The loss applies below 1000 W/m^2^, and most in the lowest light. Leave empty for the same efficiency at any irradiance, as in the standard PVWatts model. |
+| Wiring Loss Percent | The DC wiring loss at the **DC Rating**, in percent, from `0` to `20`. As resistive losses do, it falls in proportion to the power, so `2` is a 1% loss at half the **DC Rating**, whereas the **Loss Percent** is the same at any power. Take the wiring loss out of the **Loss Percent** when using it. Leave empty to include any wiring loss in the **Loss Percent**. |
 | Server URL         | The URL of the [pvlib server](#pvlib-server) to calculate with. Defaults to `http://127.0.0.1:8099`, the server SolarNodeOS runs on the node. Leave empty to run the **Command** instead. |
 | Command            | The external command to run when the **Server URL** is empty, where the parameters and readings will be passed as arguments and the calculation results are returned. Defaults to `/var/lib/solarnode/bin/pv-expected-power`. See [Command](#command) for more information. |
 | Timeout            | The maximum number of seconds to wait for the **Server URL** to connect and respond, or for the **Command** to finish, after which the request or command is stopped. Set to `0` to wait forever. Defaults to `60`. |
@@ -250,6 +275,8 @@ The supported metadata parameters are:
 | `acRating`           | **AC Rating**, in W, greater than `0` |
 | `inverterEfficiency` | **Inverter Efficiency**, from `0` (exclusive) to `1` |
 | `lossPercent`        | **Loss Percent**, from `0` to `100` |
+| `lossLowLightPercent` | **Low-Light Loss Percent**, from `0` to `20` |
+| `lossWiringPercent`  | **Wiring Loss Percent**, from `0` to `20` |
 
 ## Expressions
 
@@ -271,10 +298,11 @@ The available calculation results properties are:
 | `pac0` | The AC power limit of the inverter, in W: the **AC Rating**, or the **DC Rating** times the **Inverter Efficiency**. |
 | `clipping` | `true` if the expected AC power has reached `pac0`, otherwise `false`. |
 | `irradiance_source` | Where the irradiance on the array came from: `ghi`, `poa`, or `ghi_from_poa`. See [Irradiance readings](#irradiance-readings). |
-| `ghi`, `dni`, `dhi` | The global horizontal, direct normal, and diffuse horizontal irradiance used, in W/m^2^. Absent for a POA reading in the plane of a monofacial array, which needs none. |
+| `irradiance_source_back` | On a bifacial array, where the irradiance on the rear came from: `poa` for a **Rear POA Property** reading, otherwise `ghi` or `ghi_from_poa`. |
+| `ghi`, `dni`, `dhi` | The global horizontal, direct normal, and diffuse horizontal irradiance used, in W/m^2^. Absent without a GHI reading when a POA reading in the array plane needs none: on a monofacial array, or with a rear POA reading. |
 | `poa_global` | The irradiance on the array, in W/m^2^. On a bifacial array this includes the weighted rear-side irradiance. |
 | `poa_direct`, `poa_diffuse`, `poa_sky_diffuse`, `poa_ground_diffuse` | The components of the irradiance on the front of the array, in W/m^2^, when transposed. |
-| `poa_front`, `poa_back`, `shaded_fraction_front` | On a bifacial array, the front and rear-side irradiance, in W/m^2^, and when transposed the shaded fraction of the front. |
+| `poa_front`, `poa_back`, `shaded_fraction_front` | On a bifacial array, the front and rear-side irradiance, in W/m^2^, and when transposed the shaded fraction of the front. `poa_back` is the rear POA reading when there is one. |
 | `effective_irradiance` | The irradiance the cells receive, in W/m^2^. |
 | `temp_cell` | The cell temperature, in °C. |
 | `temp_air`, `wind_speed`, `temp_module` | The air temperature in °C and wind speed in m/s used, and the module temperature reading in °C, if there is one. |
@@ -283,7 +311,7 @@ The available calculation results properties are:
 | `tracker_theta` | With **Tracking**, the tracker rotation angle, in degrees. |
 | `pdc0` | The **DC Rating**, in W. |
 | `age`, `degradation_factor` | The array's age in years since the **Install Date**, and the fraction of the **DC Rating** remaining at that age. |
-| `loss_percent` | The **Loss Percent**. |
+| `loss_percent`, `loss_low_light_percent`, `loss_wiring_percent` | The **Loss Percent**, and the **Low-Light Loss Percent** and **Wiring Loss Percent** when set. |
 | `date`, `zone`, `min_cos_zenith`, `max_zenith`, `albedo` | The date and time zone of the calculation, and the settings of the same name used, `albedo` only when set. |
 | `bifaciality`, `gcr`, `height`, `pitch`, `shade_factor`, `transmission_factor`, `transposition_model` | On a bifacial array, the bifacial settings used. |
 
@@ -384,6 +412,60 @@ Rating**, which takes an effective irradiance above about 1130 W/m^2^ at a cell 
 6 kW each way, on a clear midsummer day in Auckland, it gave 0.06% less energy on a 9 kW inverter,
 and 0.18% less on a 7 kW inverter. The difference is from the inverter efficiency, which the
 filters calculate at each array's load rather than the inverter's total load.
+
+### Site export limits
+
+An export limit applies to all of a site's arrays together, so like a
+[shared inverter](#shared-inverters), it belongs in the expression that adds up their expected
+power. For example, for a site with five 100 kW inverters and an export limit of 400 kW, configure a
+filter for each inverter, each with an **AC Rating** of `100000` and its own **Power Property**,
+from `watts_expected_1` to `watts_expected_5`. Then add an Expression filter with these expressions:
+
+| Property | Property Type | Expression |
+|:---------|:--------------|:-----------|
+| `watts_expected` | Instantaneous | `watts_expected_1 + watts_expected_2 + watts_expected_3 + watts_expected_4 + watts_expected_5` |
+| `watts_expected_limited` | Instantaneous | `min(watts_expected, 400000)` |
+| `curtailed` | Status | `watts_expected > 400000 ? 1 : 0` |
+
+The Expression filter evaluates its expressions in order, so each can use the results of those
+before it. Keeping both expected power values is worthwhile:
+
+- Comparing the actual power with `watts_expected_limited` stops curtailment from looking like a
+  fault.
+- The difference between the two, with a [Virtual Meter](#expected-energy) on each, is the energy
+  lost to the limit.
+- `curtailed` marks the times when individual inverters run below their own expected power.
+
+If the site has its own load, the limit applies to the power exported after that load, so the
+inverters can generate up to the limit plus the load. For example, with a load meter datum stream
+`/load/1` whose `watts` property is the site's consumption, the `watts_expected_limited` expression
+could be:
+
+```
+hasLatest('/load/1') ? min(watts_expected, 400000 + latest('/load/1').watts) : min(watts_expected, 400000)
+```
+
+A dynamic export limit that is available as a datum property can be read the same way.
+
+### AC losses
+
+The expected AC power is at the inverters' output. Which AC losses to add depends on where the
+actual power you compare it with is measured:
+
+- **From the inverters' own readings:** no AC losses apply.
+- **From a meter at the grid connection:** add the losses in the cables and any transformer
+  between the inverters and the meter.
+
+As in DC wiring, the resistive losses in AC cables grow with the square of the current. For
+example, for an AC cable loss of 0.5% at 400 kW on the site above, add an expression for the same
+`watts_expected` property after the one that adds up the arrays:
+
+```
+watts_expected - 0.005 * watts_expected * watts_expected / 400000
+```
+
+That takes off 0.5% at 400 kW, and 0.25% at 200 kW. Apply any export limit after these losses, as
+it is the power at the meter that the limit applies to.
 
 ## Expected energy
 
