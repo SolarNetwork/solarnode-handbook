@@ -96,7 +96,7 @@ module temperature reading outside `-60` to `120` °C, or a wind speed reading o
 ## Settings
 
 <figure markdown>
-  ![PV Expected Generation filter component settings](../../images/users/datum-filters/pvlib-expgen-filter-settings@2x.png){width=718 loading=lazy}
+  ![PV Expected Generation filter component settings](../../images/users/datum-filters/pvlib-expgen-filter-settings@2x.png){width=1045 loading=lazy}
 </figure>
 
 In addition to the [Common Settings][datumfilter-common-settings], the following general settings are available:
@@ -256,7 +256,13 @@ The supported metadata parameters are:
 Any number of [expressions][expr] can be configured on the **Expressions** list. Expressions can
 reference datum properties as usual, including the **Power Property**, and additionally any of the
 calculation results by their result key. A datum property with the same name as a result key takes
-precedence over the result. The calculation results are:
+precedence over the result.
+
+<figure markdown>
+  ![PV Expected Generation filter component expression settings](../../images/users/datum-filters/pvlib-expgen-filter-expression-settings@2x.png){width=1045 loading=lazy}
+</figure>
+
+The available calculation results properties are:
 
 | Result Key | Description |
 |:-----------|:------------|
@@ -349,12 +355,8 @@ weather station's datum stream with the source ID `/weather/1`:
 | PV Expected Power Calculator, for the west array | **Source ID** `/weather/1`, **Alternate Metadata Path** `/pm/pv-arrays/west`, **Power Property** `watts_expected_west` |
 | Expression | **Source ID** `/weather/1`, with an expression for the `watts_expected` instantaneous property of `watts_expected_east + watts_expected_west` |
 
-Add the filters to a [Filter Chain](chain.md) in this order, so the expression is evaluated after
+Add the filters to a [Filter Chain](chain.md) in that order, so the expression is evaluated after
 both arrays' expected power has been calculated.
-
-<figure markdown>
-  ![Expression filter adding the expected power of two arrays](../../images/users/datum-filters/pvlib-expgen-sum-expression-settings@2x.png){width=618 loading=lazy}
-</figure>
 
 ### A sensor for each array
 
@@ -395,10 +397,6 @@ settings, on the same datum as the **Power Property**, adds a `wattHours_expecte
 | Property Type | `Instantaneous` |
 | Reading Property | `wattHours_expected` |
 | Time Unit | `Hours` |
-
-<figure markdown>
-  ![Virtual Meter filter settings for expected energy](../../images/users/datum-filters/pvlib-expgen-virtual-meter-settings@2x.png){width=718 loading=lazy}
-</figure>
 
 Without a **Reading Property**, the meter's property would be named `watts_expectedHours`. Add the
 Virtual Meter after the expected power filters, and any expression that adds them together, in the
