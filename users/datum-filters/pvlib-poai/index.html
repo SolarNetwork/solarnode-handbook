@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://solarnetwork.github.io/solarnode-handbook/users/datum-filters/pvlib/">
+        <link rel="canonical" href="https://solarnetwork.github.io/solarnode-handbook/users/datum-filters/pvlib-poai/">
       
       
         <link rel="prev" href="../pvlib-expgen/">
@@ -2128,6 +2128,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2154,6 +2165,28 @@
     <span class="md-ellipsis">
       
         Expressions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pvlib-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pvlib server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command
       
     </span>
   </a>
@@ -6130,6 +6163,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6156,6 +6200,28 @@
     <span class="md-ellipsis">
       
         Expressions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pvlib-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pvlib server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command
       
     </span>
   </a>
@@ -6229,20 +6295,46 @@
 
 
 <h1 id="poa-irradiance-calculator-datum-filter">POA Irradiance Calculator Datum Filter<a class="headerlink" href="#poa-irradiance-calculator-datum-filter" title="Permanent link">&para;</a></h1>
-<p>The <a href="https://github.com/SolarNetwork/solarnetwork-node/blob/develop/net.solarnetwork.node.datum.filter.pvlib/README.md">pvlib Datum Filter</a> provides a way to inject a plane-of-array (POA) irradiance property
-based on a set of PV characteristics and a global horizontal irradiance (GHI) property value. This
-is useful when you have a pyranometer deployed with a PV system, but it only provides GHI
-measurements and you would like to model the expected performance of the PV system taking into
-consideration the PV array tilt, GPS coordinates, and so on.</p>
+<p>The <a href="https://github.com/SolarNetwork/solarnetwork-node/blob/develop/net.solarnetwork.node.datum.filter.pvlib/README.md">POA Irradiance Calculator Datum Filter</a> provides a way to inject a plane-of-array (POA)
+irradiance property based on a set of PV characteristics and a global horizontal irradiance (GHI)
+property value. This is useful when you have a pyranometer deployed with a PV system, but it only
+provides GHI measurements and you would like to model the expected performance of the PV system
+taking into consideration the PV array tilt, GPS coordinates, and so on. The filter supports fixed
+arrays, single-axis trackers, and bifacial modules.</p>
+<p>To calculate the power a PV array is expected to generate, see the
+<a href="../pvlib-expgen/">PV Expected Generation</a> filter, which calculates the irradiance on the array the
+same way.</p>
 <div class="admonition info">
 <p class="admonition-title">Info</p>
 <p>This filter is provided by the <a href="https://github.com/SolarNetwork/solarnetwork-node/blob/develop/net.solarnetwork.node.datum.filter.pvlib/">pvlib Datum Filters</a> plugin, which is provided by the
 <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNodeOS#solarnode-app-datumfilters-pvlib"><code>solarnode-app-datumfilters-pvlib</code></a>
-<a href="../../setup-app/system/packages/">package</a> in SolarNodeOS.</p>
+<a href="../../setup-app/system/packages/">package</a> in SolarNodeOS. It is a <a href="../../setup-app/settings/datum-filters/#user-datum-filters">User Datum Filter</a>,
+listed as <strong>POA Irradiance Calculator (pvlib)</strong>.</p>
 </div>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>Configure the filter's <strong>Source ID</strong> to match the datum stream with the GHI readings, such as from
+a weather station. For each datum with a <strong>GHI Property</strong> value, the filter passes the PV
+characteristics and the GHI reading to the <a href="#pvlib-server">pvlib server</a> on the node, which
+calculates the POA irradiance at the datum's date in these steps:</p>
+<ol>
+<li><strong>Sun position:</strong> the position of the sun at the array's location.</li>
+<li><strong>Decomposition:</strong> the GHI is split into its direct normal (DNI) and diffuse horizontal (DHI)
+    parts with the Erbs model, within the limits of the <strong>Minimum cos(zenith)</strong> and <strong>Maximum
+    Zenith</strong> settings.</li>
+<li><strong>Transposition:</strong> the direct and diffuse irradiance are <em>transposed</em> onto the array plane
+    with the <strong>Transposition Model</strong>, adding the irradiance reflected from the ground by the
+    <strong>Albedo</strong>. With <strong>Tracking</strong> the array plane follows a single-axis tracker, and with
+    <strong>Bifacial</strong> the irradiance on the rear of the array is added, from pvlib's <em>infinite sheds</em>
+    model.</li>
+</ol>
+<p>The filter then sets the <strong>POA Property</strong>, <code>irradiance_poa</code> by default, to the total irradiance on
+the array, and evaluates any <a href="#expressions">Expressions</a>, which can use the values calculated along
+the way.</p>
+<p>A GHI reading below <code>0</code>, such as a pyranometer's offset at night, is taken as <code>0</code>. A GHI reading
+above <code>2000</code> W/m<sup>2</sup> is an error: the filter logs it and leaves the datum unchanged.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <figure>
-<p><img alt="pvlib filter component settings" loading="lazy" src="../../../images/users/datum-filters/pvlib-poa-filter-settings%402x.png" width="718" /></p>
+<p><img alt="pvlib filter component settings" loading="lazy" src="../../../images/users/datum-filters/pvlib-poa-filter-settings%402x.png" width="1050" /></p>
 </figure>
 <p>In addition to the <a href="../#common-datum-filter-settings">Common Settings</a>, the following general settings are available:</p>
 <table>
@@ -6255,15 +6347,15 @@ consideration the PV array tilt, GPS coordinates, and so on.</p>
 <tbody>
 <tr>
 <td style="text-align: left;">Metadata Service</td>
-<td style="text-align: left;">The <strong>Service Name</strong> of the Metadata Service to obtain the PV parameters from. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+<td style="text-align: left;">The <strong>Service Name</strong> of the Metadata Service to obtain the PV characteristics from. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Metadata Path</td>
-<td style="text-align: left;">The <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> that will resolve the PV parameters from the configured <strong>Metadata Service</strong>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+<td style="text-align: left;">The <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> that will resolve the PV characteristics from the configured <strong>Metadata Service</strong> or the datum metadata of the datum stream being filtered, for example <code>/pm/pv-site</code>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Alternate Metadata Path</td>
-<td style="text-align: left;">An alternate <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> to resolve the PV parameters from the configured <strong>Metadata Service</strong>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+<td style="text-align: left;">An alternate <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> that will resolve the PV characteristics from the configured <strong>Metadata Service</strong> or the datum metadata of the datum stream being filtered, for example <code>/pm/pv-arrays/east</code>. Its characteristics override those at the <strong>Metadata Path</strong>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Use Node Location</td>
@@ -6271,11 +6363,11 @@ consideration the PV array tilt, GPS coordinates, and so on.</p>
 </tr>
 <tr>
 <td style="text-align: left;">GHI Property</td>
-<td style="text-align: left;">The name of the datum property to obtain the GHI irradiance value from, to use in the <strong>POA Property</strong> calculation.</td>
+<td style="text-align: left;">The name of the datum property to obtain the GHI irradiance reading from, in W/m<sup>2</sup>, to use in the <strong>POA Property</strong> calculation. Defaults to <code>irradiance</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">POA Property</td>
-<td style="text-align: left;">The name of the datum property to populate with the calculated POA irradiance values.</td>
+<td style="text-align: left;">The name of the datum property to populate with the calculated POA irradiance, in W/m<sup>2</sup>. Defaults to <code>irradiance_poa</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Latitude</td>
@@ -6287,11 +6379,11 @@ consideration the PV array tilt, GPS coordinates, and so on.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Altitude</td>
-<td style="text-align: left;">The altitude of the PV system, in meters above sea level.</td>
+<td style="text-align: left;">The altitude of the PV system, in meters above sea level. Defaults to <code>0</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Time Zone</td>
-<td style="text-align: left;">The identifier of the time zone of the PV system, for example <code>Pacific/Auckland</code>. If not specified then the system default zone will be used.</td>
+<td style="text-align: left;">The identifier of the time zone of the PV system, for example <code>Pacific/Auckland</code>. If not specified then the node's time zone will be used.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Azimuth</td>
@@ -6303,44 +6395,105 @@ consideration the PV array tilt, GPS coordinates, and so on.</p>
 </tr>
 <tr>
 <td style="text-align: left;">Minimum cos(zenith)</td>
-<td style="text-align: left;">The minimum value of <code>cos(zenith)</code> to allow when calculating the global clearness index.</td>
+<td style="text-align: left;">The minimum value of <code>cos(zenith)</code> to allow when calculating the global clearness index. Defaults to <code>0.065</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Maximum Zenith</td>
-<td style="text-align: left;">The maximum zenith value to allow in DNI calculation.</td>
+<td style="text-align: left;">The maximum zenith value to allow in DNI calculation. Defaults to <code>87</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tracking</td>
+<td style="text-align: left;">If enabled, model a single-axis tracker: the <strong>Tilt</strong> and <strong>Azimuth</strong> settings are ignored and the array orientation is calculated from the sun position and the tracker axis settings.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Axis Tilt</td>
+<td style="text-align: left;">The tilt of the tracker axis in degrees from horizontal, from <code>0</code> to <code>90</code>. Defaults to <code>0</code>, which it must be when <strong>Bifacial</strong> is enabled.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Axis Azimuth</td>
+<td style="text-align: left;">The angle of the tracker axis in degrees clockwise from true north, for example <code>0</code> for a north-south axis. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maximum Angle</td>
+<td style="text-align: left;">The maximum tracker rotation angle in degrees from horizontal. Defaults to <code>90</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Backtrack</td>
+<td style="text-align: left;">If enabled, apply backtracking to avoid row-to-row shading, using the <strong>Ground Coverage Ratio</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ground Coverage Ratio</td>
+<td style="text-align: left;">The ratio of PV row width to row spacing, used when <strong>Backtrack</strong> or <strong>Bifacial</strong> is enabled. Defaults to <code>0.2857</code>. Set a realistic value in bifacial mode, as the default overstates the rear-side gain.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bifacial</td>
+<td style="text-align: left;">If enabled, model bifacial modules in long rows on flat ground: the POA irradiance then includes the rear-side irradiance, weighted by the <strong>Bifaciality</strong> and loss factors. Not suitable for rooftop or canopy sites.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bifaciality</td>
+<td style="text-align: left;">The ratio of rear to front module efficiency, from <code>0</code> to <code>1</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>0.8</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Albedo</td>
+<td style="text-align: left;">The fraction of irradiance reflected by the ground, from <code>0</code> to <code>1</code>, for example <code>0.2</code> for grass or <code>0.8</code> for fresh snow. Defaults to <code>0.25</code>. Applies with or without <strong>Bifacial</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Row Height</td>
+<td style="text-align: left;">The height of the PV row center above the ground, in the same units as <strong>Row Pitch</strong>, greater than <code>0</code> up to <code>100</code>, used when <strong>Bifacial</strong> is enabled. It must keep the lower edge of the modules above the ground at the <strong>Tilt</strong>, or at the <strong>Maximum Angle</strong> with <strong>Tracking</strong>. Defaults to <code>1.5</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Row Pitch</td>
+<td style="text-align: left;">The distance between adjacent PV rows, in the same units as <strong>Row Height</strong>, greater than <code>0</code> up to <code>1000</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>5</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Shade Factor</td>
+<td style="text-align: left;">The fractional rear-side irradiance loss from shading by the mounting structure, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>-0.02</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transmission Factor</td>
+<td style="text-align: left;">The fractional rear-side irradiance loss from module features such as the junction box, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transposition Model</td>
+<td style="text-align: left;">The <a href="https://pvlib-python.readthedocs.io/en/stable/reference/irradiance/transposition.html">transposition model</a> to determine diffuse irradiance from the sky on a tilted surface: <strong>Hay &amp; Davies</strong> (the default) or <strong>Perez-Driesse</strong>. With <strong>Bifacial</strong> enabled, <strong>Hay &amp; Davies</strong> is always used.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Server URL</td>
+<td style="text-align: left;">The URL of the <a href="#pvlib-server">pvlib server</a> to calculate with. Defaults to <code>http://127.0.0.1:8099</code>, the server SolarNodeOS runs on the node. Leave empty to run the <strong>Command</strong> instead.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Command</td>
-<td style="text-align: left;">The external command to run, where the parameters and GHI irradiance will be passed as arguments and the calculated POA irradiance is returned.</td>
+<td style="text-align: left;">The external command to run when the <strong>Server URL</strong> is empty, where the parameters and readings will be passed as arguments and the calculation results are returned. Defaults to <code>/var/lib/solarnode/bin/ghi-to-poa</code>. See <a href="#command">Command</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Timeout</td>
+<td style="text-align: left;">The maximum number of seconds to wait for the <strong>Server URL</strong> to connect and respond, or for the <strong>Command</strong> to finish, after which the request or command is stopped. Set to <code>0</code> to wait forever. Defaults to <code>60</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">POA Result Key</td>
-<td style="text-align: left;">The command result key to extract for the calculated POA irradiance value.</td>
+<td style="text-align: left;">The result key to extract for the <strong>POA Property</strong>. Defaults to <code>poa_global</code>. When <strong>Bifacial</strong> is enabled, <code>poa_global</code> includes the weighted rear-side irradiance; use <code>poa_front</code> for the front-side value, for example to compare with a POA sensor.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Expressions</td>
-<td style="text-align: left;">A list of expression configurations that are evaluated to derive datum property values from the <strong>Command</strong> output. See <a href="#expressions">Expressions</a> below.</td>
+<td style="text-align: left;">A list of expression configurations that are evaluated to populate datum property values. All the calculation results are available to them by their result keys. See <a href="#expressions">Expressions</a> below.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="metadata-parameters">Metadata Parameters<a class="headerlink" href="#metadata-parameters" title="Permanent link">&para;</a></h2>
-<p>This filter can look up the PV characteristics from SolarNetwork <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata">metadata</a>. If either
-<strong>Metadata Path</strong> or <strong>Alternate Metadata Path</strong> are configured, then the filter will look for a
-metadata object with properties as shown below, first from the datum metadata associated with the
-source ID of the datum being filtered and then from any configured <strong>Metadata Service</strong>.</p>
-<p>For example, a <strong>Metadata Path</strong> of <code>/pm/pv-characteristics</code> would work with metadata like
-this:</p>
+<p>This filter can look up the PV characteristics from SolarNetwork <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata">metadata</a>, so that many
+filters can share them. If either <strong>Metadata Path</strong> or <strong>Alternate Metadata Path</strong> are configured,
+then the filter will look for a metadata object with properties as shown below, from any configured
+<strong>Metadata Service</strong> and from the datum metadata associated with the source ID of the datum being
+filtered.</p>
+<p>For example, a <strong>Metadata Path</strong> of <code>/pm/pv-site</code> would work with metadata like this:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;pm&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;pv-characteristics&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w">            </span><span class="mf">41.18015</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w">            </span><span class="mf">-73.8328</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;alt&quot;</span><span class="p">:</span><span class="w">            </span><span class="mi">10</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w">           </span><span class="s2">&quot;America/New_York&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;pvArrayTilt&quot;</span><span class="p">:</span><span class="w">    </span><span class="mi">7</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">205</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;minCosZenith&quot;</span><span class="p">:</span><span class="w">   </span><span class="mi">3</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;maxZenith&quot;</span><span class="p">:</span><span class="w">      </span><span class="mi">83</span>
+<span class="w">    </span><span class="nt">&quot;pv-site&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w">            </span><span class="mf">-36.8509</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w">            </span><span class="mf">174.7645</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w">           </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;pvArrayTilt&quot;</span><span class="p">:</span><span class="w">    </span><span class="mi">15</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
@@ -6349,11 +6502,21 @@ this:</p>
 metadata, in the following order, with <strong>later sources overriding</strong> earlier sources:</p>
 <ol>
 <li>Filter settings</li>
-<li>Metdata from the configured <strong>Metadata Service</strong></li>
-<li>Datum metadata associated with the source ID of the datum being filtered</li>
+<li>Metadata from the configured <strong>Metadata Service</strong>, at the <strong>Metadata Path</strong> and then the
+    <strong>Alternate Metadata Path</strong></li>
+<li>Datum metadata associated with the source ID of the datum being filtered, at the <strong>Metadata
+    Path</strong> and then the <strong>Alternate Metadata Path</strong></li>
 <li><strong>Latitude, longitude, and altitude</strong> from the location configured for the node in SolarNetwork,
     if <strong>Use Node Location</strong> is enabled</li>
 </ol>
+<p>A metadata value outside a numeric range shown below, such as an <code>albedo</code> of <code>2</code>, is logged and
+ignored, so the value from an earlier source is used instead.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The <a href="../pvlib-expgen/">PV Expected Generation</a> filter uses the same metadata keys, so the two
+filters can share the same metadata. This filter ignores the keys it does not need, such as
+<code>pdc0</code>.</p>
+</div>
 <p>The supported metadata parameters are:</p>
 <table>
 <thead>
@@ -6365,63 +6528,225 @@ metadata, in the following order, with <strong>later sources overriding</strong>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>lat</code></td>
-<td style="text-align: left;">Decimal latitude of the PV system</td>
+<td style="text-align: left;"><strong>Latitude</strong>, in decimal degrees</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>lon</code></td>
-<td style="text-align: left;">Decimal longitude of the PV system</td>
+<td style="text-align: left;"><strong>Longitude</strong>, in decimal degrees</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>alt</code></td>
-<td style="text-align: left;">Altitude of the PV system, in meters above sea level</td>
+<td style="text-align: left;"><strong>Altitude</strong>, in meters above sea level</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>zone</code></td>
-<td style="text-align: left;">Time zone identifier of the PV system, for example <code>Pacific/Auckland</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>pvArrayTilt</code></td>
-<td style="text-align: left;">PV array tilt angle value, in degrees from horizontal</td>
+<td style="text-align: left;"><strong>Time Zone</strong> identifier, for example <code>Pacific/Auckland</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>pvArrayAzimuth</code></td>
-<td style="text-align: left;">PV array angle value, in degrees clockwise from north</td>
+<td style="text-align: left;"><strong>Azimuth</strong> of the PV array, in degrees clockwise from north</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvArrayTilt</code></td>
+<td style="text-align: left;"><strong>Tilt</strong> of the PV array, in degrees from horizontal</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>minCosZenith</code></td>
-<td style="text-align: left;">Minimum value of <code>cos(zenith)</code> to allow when calculating global clearness index</td>
+<td style="text-align: left;"><strong>Minimum cos(zenith)</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>maxZenith</code></td>
-<td style="text-align: left;">Maximum zenith value to allow in DNI calculation</td>
+<td style="text-align: left;"><strong>Maximum Zenith</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tracking</code></td>
+<td style="text-align: left;"><strong>Tracking</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvAxisTilt</code></td>
+<td style="text-align: left;"><strong>Axis Tilt</strong>, in degrees from horizontal, from <code>0</code> to <code>90</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvAxisAzimuth</code></td>
+<td style="text-align: left;"><strong>Axis Azimuth</strong>, in degrees clockwise from north, from <code>0</code> to <code>360</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>maxAngle</code></td>
+<td style="text-align: left;"><strong>Maximum Angle</strong>, in degrees from horizontal, greater than <code>0</code> up to <code>180</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>backtrack</code></td>
+<td style="text-align: left;"><strong>Backtrack</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>gcr</code></td>
+<td style="text-align: left;"><strong>Ground Coverage Ratio</strong>, greater than <code>0</code> up to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifacial</code></td>
+<td style="text-align: left;"><strong>Bifacial</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifaciality</code></td>
+<td style="text-align: left;"><strong>Bifaciality</strong>, from <code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>albedo</code></td>
+<td style="text-align: left;"><strong>Albedo</strong>, from <code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvRowHeight</code></td>
+<td style="text-align: left;"><strong>Row Height</strong>, greater than <code>0</code> up to <code>100</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvRowPitch</code></td>
+<td style="text-align: left;"><strong>Row Pitch</strong>, greater than <code>0</code> up to <code>1000</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shadeFactor</code></td>
+<td style="text-align: left;"><strong>Shade Factor</strong>, from <code>-1</code> to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>transmissionFactor</code></td>
+<td style="text-align: left;"><strong>Transmission Factor</strong>, from <code>-1</code> to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>transpositionModel</code></td>
+<td style="text-align: left;"><strong>Transposition Model</strong>, <code>haydavies</code> or <code>perez-driesse</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="expressions">Expressions<a class="headerlink" href="#expressions" title="Permanent link">&para;</a></h2>
-<p>Any number of <a href="../../expressions/">expressions</a> can be configured on the <strong>Expression</strong> list. Expressions can
-reference datum properties as usual, and additionally any properties returned by the configured
-command. For example, the default command returns many properties, like these:</p>
+<p>Any number of <a href="../../expressions/">expressions</a> can be configured on the <strong>Expressions</strong> list. Expressions can
+reference datum properties as usual, including the <strong>POA Property</strong>, and additionally any of the
+calculation results by their result key. A datum property with the same name as a result key takes
+precedence over the result.</p>
+<p>The available calculation results properties are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Result Key</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>poa_global</code></td>
+<td style="text-align: left;">The irradiance on the array, in W/m<sup>2</sup>. On a bifacial array this includes the weighted rear-side irradiance.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poa_direct</code>, <code>poa_diffuse</code>, <code>poa_sky_diffuse</code>, <code>poa_ground_diffuse</code></td>
+<td style="text-align: left;">The components of the irradiance on the front of the array, in W/m<sup>2</sup>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poa_front</code>, <code>poa_back</code>, <code>shaded_fraction_front</code></td>
+<td style="text-align: left;">On a bifacial array, the front and rear-side irradiance, in W/m<sup>2</sup>, and the shaded fraction of the front.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ghi</code>, <code>dni</code>, <code>dhi</code></td>
+<td style="text-align: left;">The global horizontal, direct normal, and diffuse horizontal irradiance, in W/m<sup>2</sup>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>zenith</code>, <code>azimuth</code></td>
+<td style="text-align: left;">The sun's zenith and azimuth angles, in degrees.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tracker_theta</code>, <code>aoi</code>, <code>surface_tilt</code>, <code>surface_azimuth</code></td>
+<td style="text-align: left;">With <strong>Tracking</strong>, the tracker rotation angle, the sun's angle of incidence on the array, and the array's tilt and azimuth, in degrees.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>date</code>, <code>zone</code>, <code>min_cos_zenith</code>, <code>max_zenith</code>, <code>albedo</code></td>
+<td style="text-align: left;">The date and time zone of the calculation, and the settings of the same name used, <code>albedo</code> only when set.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifaciality</code>, <code>gcr</code>, <code>height</code>, <code>pitch</code>, <code>shade_factor</code>, <code>transmission_factor</code>, <code>transposition_model</code></td>
+<td style="text-align: left;">On a bifacial array, the bifacial settings used.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, the array in the <a href="#metadata-parameters">metadata example</a>, for a datum at 9am on
+19 November 2026 with a GHI reading of 600 W/m<sup>2</sup>, has these results:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2024-11-18T10:24:47&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-11-19T09:00:00+13:00&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;ghi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">805.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;dni&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">844.5952562517782</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;dhi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">151.71952235515488</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">39.3322587975266</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">74.67509718383894</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;ghi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">600.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;dni&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">889.6671607054991</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;dhi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">102.74230868109538</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">56.01847633648743</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">89.71062300559339</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;min_cos_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.065</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;max_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">87</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_global&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">799.951169881113</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_direct&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">648.6170024103126</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">151.3341674708004</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_sky_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">150.9512589662823</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_ground_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.38290850451810454</span>
+<span class="w">  </span><span class="nt">&quot;poa_global&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">798.7724065674765</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_direct&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">671.2496401256591</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">127.52276644181742</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_sky_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">124.96720341349754</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_ground_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5555630283198765</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Properties like <code>poa_global</code>, <code>poa_direct</code>, and so on can be used in expressions, for example you
-could round the <code>poa_global</code> value to at most 3 digits with:</p>
-<div class="highlight"><pre><span></span><code>roundDown(poa_global, 3)
+<p>Some example expressions with these results are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Property Type</th>
+<th style="text-align: left;">Expression</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>irradiance_poa</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>roundDown(poa_global, 3)</code></td>
+<td style="text-align: left;"><code>798.772</code></td>
+<td style="text-align: left;">Replaces the <strong>POA Property</strong> value, rounded towards zero to at most 3 decimal places.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>irradiance_dni</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(dni, 1)</code></td>
+<td style="text-align: left;"><code>889.7</code></td>
+<td style="text-align: left;">Adds the direct normal irradiance.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>irradiance_dhi</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(dhi, 1)</code></td>
+<td style="text-align: left;"><code>102.7</code></td>
+<td style="text-align: left;">Adds the diffuse horizontal irradiance.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>zenith</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(zenith, 1)</code></td>
+<td style="text-align: left;"><code>56.0</code></td>
+<td style="text-align: left;">Adds the sun's zenith angle.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pvlib-server">pvlib server<a class="headerlink" href="#pvlib-server" title="Permanent link">&para;</a></h2>
+<p>SolarNodeOS runs a pvlib server on the node, installed with the
+<a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNodeOS#solarnode-app-datumfilters-pvlib"><code>solarnode-app-datumfilters-pvlib</code></a> package, which this filter
+calls at the default <strong>Server URL</strong> of <code>http://127.0.0.1:8099</code>. The pvlib datum filters share the
+server, which keeps pvlib loaded so that each calculation is quick.</p>
+<p>The server starts when the first request arrives, so the first calculation takes longer, and stops
+after 30 minutes without a request. If the server cannot be reached, or returns an error, such as
+for an invalid reading, the filter logs the error and leaves the datum unchanged.</p>
+<h2 id="command">Command<a class="headerlink" href="#command" title="Permanent link">&para;</a></h2>
+<p>With an empty <strong>Server URL</strong>, the filter runs the <strong>Command</strong> for each datum instead, by default
+<code>/var/lib/solarnode/bin/ghi-to-poa</code>. The PV characteristics and the GHI reading are passed to the
+command as arguments, and the command prints the calculation results as JSON. Each run starts
+Python and loads pvlib afresh, which takes much longer than a request to the server, so the command
+is best suited to testing. Its results agree with the server's for every plausible reading, but it
+accepts some inputs the server rejects, such as a GHI reading above <code>2000</code> W/m<sup>2</sup>, and gives a
+negative POA irradiance for a negative GHI reading. For example, to calculate the POA irradiance of
+the array in the <a href="#metadata-parameters">metadata example</a>:</p>
+<div class="highlight"><pre><span></span><code>/var/lib/solarnode/bin/ghi-to-poa<span class="w"> </span>--latitude<span class="w"> </span>-36.8509<span class="w"> </span>--longitude<span class="w"> </span><span class="m">174</span>.7645<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--zone<span class="w"> </span>Pacific/Auckland<span class="w"> </span>--array-tilt<span class="w"> </span><span class="m">15</span><span class="w"> </span>--array-azimuth<span class="w"> </span><span class="m">90</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--date<span class="w"> </span><span class="m">2026</span>-11-19T09:00:00+13:00<span class="w"> </span>--irradiance<span class="w"> </span><span class="m">600</span>
 </code></pre></div>
+<p>Run the command with <code>--help</code> to see all its options.</p>
 
 
 
