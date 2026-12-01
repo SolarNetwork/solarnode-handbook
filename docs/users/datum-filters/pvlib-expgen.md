@@ -124,7 +124,7 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Minimum cos(zenith) | The minimum value of `cos(zenith)` to allow when calculating the global clearness index. Defaults to `0.065`. |
 | Maximum Zenith     | The maximum zenith value to allow in DNI calculation. Defaults to `87`. |
 | Tracking           | If enabled, model a single-axis tracker: the **Tilt** and **Azimuth** settings are ignored and the array orientation is calculated from the sun position and the tracker axis settings. |
-| Axis Tilt          | The tilt of the tracker axis in degrees from horizontal. Defaults to `0`. |
+| Axis Tilt          | The tilt of the tracker axis in degrees from horizontal, from `0` to `90`. Defaults to `0`, which it must be when **Bifacial** is enabled. |
 | Axis Azimuth       | The angle of the tracker axis in degrees clockwise from true north, for example `0` for a north-south axis. Defaults to `0`. |
 | Maximum Angle      | The maximum tracker rotation angle in degrees from horizontal. Defaults to `90`. |
 | Backtrack          | If enabled, apply backtracking to avoid row-to-row shading, using the **Ground Coverage Ratio**. |
@@ -132,7 +132,7 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Bifacial           | If enabled, model bifacial modules in long rows on flat ground: the POA irradiance then includes the rear-side irradiance, weighted by the **Bifaciality** and loss factors. Not suitable for rooftop or canopy sites. |
 | Bifaciality        | The ratio of rear to front module efficiency, from `0` to `1`, used when **Bifacial** is enabled. Defaults to `0.8`. |
 | Albedo             | The fraction of irradiance reflected by the ground, from `0` to `1`, for example `0.2` for grass or `0.8` for fresh snow. Defaults to `0.25`. Applies with or without **Bifacial**. |
-| Row Height         | The height of the PV row center above the ground, in the same units as **Row Pitch**, greater than `0` up to `100`, used when **Bifacial** is enabled. Defaults to `1.5`. |
+| Row Height         | The height of the PV row center above the ground, in the same units as **Row Pitch**, greater than `0` up to `100`, used when **Bifacial** is enabled. It must keep the lower edge of the modules above the ground at the **Tilt**, or at the **Maximum Angle** with **Tracking**. Defaults to `1.5`. |
 | Row Pitch          | The distance between adjacent PV rows, in the same units as **Row Height**, greater than `0` up to `1000`, used when **Bifacial** is enabled. Defaults to `5`. |
 | Shade Factor       | The fractional rear-side irradiance loss from shading by the mounting structure, from `-1` to `0`, used when **Bifacial** is enabled. Defaults to `-0.02`. |
 | Transmission Factor | The fractional rear-side irradiance loss from module features such as the junction box, from `-1` to `0`, used when **Bifacial** is enabled. Defaults to `0`. |
@@ -206,8 +206,8 @@ metadata, in the following order, with **later sources overriding** earlier sour
  4. **Latitude, longitude, and altitude** from the location configured for the node in SolarNetwork,
     if **Use Node Location** is enabled
 
-An invalid metadata value, such as a `pdc0` of `-1`, is logged and ignored, so the value from an
-earlier source is used instead.
+A metadata value outside a numeric range shown below, such as a `pdc0` of `-1`, is logged and
+ignored, so the value from an earlier source is used instead.
 
 !!! tip
 
@@ -229,8 +229,8 @@ The supported metadata parameters are:
 | `minCosZenith`       | **Minimum cos(zenith)** |
 | `maxZenith`          | **Maximum Zenith** |
 | `tracking`           | **Tracking**, `true` or `false` |
-| `pvAxisTilt`         | **Axis Tilt**, in degrees from horizontal |
-| `pvAxisAzimuth`      | **Axis Azimuth**, in degrees clockwise from north |
+| `pvAxisTilt`         | **Axis Tilt**, in degrees from horizontal, from `0` to `90` |
+| `pvAxisAzimuth`      | **Axis Azimuth**, in degrees clockwise from north, from `0` to `360` |
 | `maxAngle`           | **Maximum Angle**, in degrees from horizontal, greater than `0` up to `180` |
 | `backtrack`          | **Backtrack**, `true` or `false` |
 | `gcr`                | **Ground Coverage Ratio**, greater than `0` up to `1` |
@@ -242,12 +242,12 @@ The supported metadata parameters are:
 | `shadeFactor`        | **Shade Factor**, from `-1` to `0` |
 | `transmissionFactor` | **Transmission Factor**, from `-1` to `0` |
 | `transpositionModel` | **Transposition Model**, `haydavies` or `perez-driesse` |
-| `pdc0`               | **DC Rating**, in W |
+| `pdc0`               | **DC Rating**, in W, greater than `0` |
 | `gammaPdc`           | **Temperature Coefficient**, from `-0.02` to `0` |
 | `racking`            | **Racking**, one of `open_rack_glass_polymer`, `open_rack_glass_glass`, `close_mount_glass_glass`, or `insulated_back_glass_polymer` |
 | `installDate`        | **Install Date**, like `2021-03-01` |
 | `degradationRate`    | **Degradation Rate**, from `0` to `0.1` |
-| `acRating`           | **AC Rating**, in W |
+| `acRating`           | **AC Rating**, in W, greater than `0` |
 | `inverterEfficiency` | **Inverter Efficiency**, from `0` (exclusive) to `1` |
 | `lossPercent`        | **Loss Percent**, from `0` to `100` |
 
@@ -284,7 +284,7 @@ The available calculation results properties are:
 | `pdc0` | The **DC Rating**, in W. |
 | `age`, `degradation_factor` | The array's age in years since the **Install Date**, and the fraction of the **DC Rating** remaining at that age. |
 | `loss_percent` | The **Loss Percent**. |
-| `date`, `zone`, `min_cos_zenith`, `max_zenith`, `albedo` | The date and time zone of the calculation, and the settings of the same name used. |
+| `date`, `zone`, `min_cos_zenith`, `max_zenith`, `albedo` | The date and time zone of the calculation, and the settings of the same name used, `albedo` only when set. |
 | `bifaciality`, `gcr`, `height`, `pitch`, `shade_factor`, `transmission_factor`, `transposition_model` | On a bifacial array, the bifacial settings used. |
 
 For example, the east array in the [metadata example](#metadata-parameters), for a datum at 9am on
