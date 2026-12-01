@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2199,6 +2199,28 @@
     <span class="md-ellipsis">
       
         Shared inverters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#site-export-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site export limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ac-losses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AC losses
       
     </span>
   </a>
@@ -6346,6 +6368,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#site-export-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site export limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ac-losses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AC losses
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -6480,8 +6524,8 @@ calculates the expected power at the datum's date in these steps:</p>
     Erbs model, then <em>transposed</em> onto the array plane with the <strong>Transposition Model</strong>. A POA
     reading from a sensor in the array plane is used as it is. With <strong>Tracking</strong> the array plane
     follows a single-axis tracker, and with <strong>Bifacial</strong> the irradiance on the rear of the array is
-    added, from pvlib's <em>infinite sheds</em> model. See <a href="#irradiance-readings">Irradiance readings</a> for
-    the details.</li>
+    added, from a rear POA reading or pvlib's <em>infinite sheds</em> model. See
+    <a href="#irradiance-readings">Irradiance readings</a> for the details.</li>
 <li><strong>Effective irradiance:</strong> the irradiance the cells receive. For transposed irradiance this
     excludes the direct light the module glass reflects at the sun's angle of incidence, from
     pvlib's <em>physical</em> incidence angle modifier. A POA reading is used as the effective
@@ -6491,8 +6535,8 @@ calculates the expected power at the datum's date in these steps:</p>
     air temperature and wind speed readings, or <code>20</code> °C and <code>1</code> m/s without them.</li>
 <li><strong>DC power:</strong> from the PVWatts DC model. The <strong>DC Rating</strong>, derated for the array's age if it
     has an <strong>Install Date</strong>, is scaled by the effective irradiance relative to 1000 W/m<sup>2</sup> and
-    corrected for the cell temperature with the <strong>Temperature Coefficient</strong>, less the <strong>Loss
-    Percent</strong>.</li>
+    corrected for the cell temperature with the <strong>Temperature Coefficient</strong>, and for low light with
+    any <strong>Low-Light Loss Percent</strong>, less the <strong>Loss Percent</strong> and any <strong>Wiring Loss Percent</strong>.</li>
 <li><strong>AC power:</strong> from the PVWatts inverter model, with the <strong>Inverter Efficiency</strong>, and clipped at
     the <strong>AC Rating</strong>.</li>
 </ol>
@@ -6502,21 +6546,25 @@ The PVWatts models need only values from module and inverter datasheets, rather 
 module and inverter parameters.</p>
 <div class="admonition note">
 <p class="admonition-title">Expected means if everything is running</p>
-<p>The expected power is what the array should generate if everything is running, so the model
-does not include:</p>
+<p>The expected power is what the array should generate at the inverter's output if everything is
+running, so the model does not include:</p>
 <ul>
 <li>shading from the horizon or nearby objects, other than the flat allowance in <strong>Loss Percent</strong></li>
 <li>snow, soiling that changes over time, or the spectrum of the light</li>
-<li>export limits, curtailment, or inverter and string outages</li>
+<li><a href="#site-export-limits">export limits</a>, curtailment, or inverter and string outages</li>
+<li><a href="#ac-losses">AC losses</a> after the inverter, such as in cables and transformers</li>
 <li>anything that takes time, such as the modules warming up: each datum is calculated on its own</li>
 </ul>
+<p>Without a <strong>Low-Light Loss Percent</strong>, the model also takes the modules to be as efficient in low
+light as at 1000 W/m<sup>2</sup>, so the expected power reads a few percent high early and late in the
+day and under heavy cloud.</p>
 <p>Actual power below the expected power is a reason to look for a cause, rather than proof of a
 fault.</p>
 </div>
 <h3 id="irradiance-readings">Irradiance readings<a class="headerlink" href="#irradiance-readings" title="Permanent link">&para;</a></h3>
 <p>The filter applies only to datum with a number for the <strong>GHI Property</strong>, the <strong>POA Property</strong>, or
-both. It leaves any other datum unchanged. A reading below <code>0</code>, such as a pyranometer's offset at
-night, is taken as <code>0</code>.</p>
+both. It leaves any other datum unchanged, even one with a <strong>Rear POA Property</strong> reading. A reading
+below <code>0</code>, such as a pyranometer's offset at night, is taken as <code>0</code>.</p>
 <p>A POA sensor is in the array plane unless its <strong>POA Sensor Tilt</strong> or <strong>POA Sensor Azimuth</strong> is set to
 an orientation other than the array's. With <strong>Tracking</strong>, a sensor with no orientation set is taken
 to be on the tracker, in the array plane, and a sensor with an orientation set is fixed, so not in
@@ -6537,7 +6585,7 @@ the array plane. The irradiance on the array then comes from:</p>
 </tr>
 <tr>
 <td style="text-align: left;">POA in the array plane, with or without GHI</td>
-<td style="text-align: left;">The POA reading. The rear of a bifacial array is transposed from the GHI reading, or without one from the GHI that gives the POA reading.</td>
+<td style="text-align: left;">The POA reading.</td>
 <td style="text-align: left;"><code>poa</code></td>
 </tr>
 <tr>
@@ -6553,6 +6601,22 @@ the array plane. The irradiance on the array then comes from:</p>
 </tbody>
 </table>
 <p>The <code>irradiance_source</code> <a href="#expressions">result</a> shows which applied to a datum.</p>
+<p>On a bifacial array, the irradiance on the rear is the <strong>Rear POA Property</strong> reading if the datum
+has one. Otherwise it is modelled with infinite sheds, from the GHI reading, or without one from the
+GHI that gives the POA reading. Either way it is weighted by the <strong>Bifaciality</strong>, <strong>Shade Factor</strong>,
+and <strong>Transmission Factor</strong>, then added to the irradiance on the front. The <code>irradiance_source_back</code>
+result shows which applied: <code>poa</code> for the reading, or <code>ghi</code> or <code>ghi_from_poa</code> for the GHI the rear
+was modelled from.</p>
+<div class="admonition tip">
+<p class="admonition-title">Rear irradiance sensors</p>
+<p>Rear irradiance varies across the back of a row: from the top of the modules to the bottom,
+near the mounting structure, and towards the ends of the rows. A single sensor measures one
+point, so several rear sensors averaged into one property, such as with an
+<a href="../expression/">Expression filter</a> before this filter in a <a href="../chain/">Filter Chain</a>, represent
+the array better. Even a single sensor captures changes that a fixed <strong>Albedo</strong> cannot, such as
+snow or wet ground. Set the <strong>Shade Factor</strong> to <code>0</code> if the sensors already see the shade of the
+mounting structure.</p>
+</div>
 <p>An irradiance reading above <code>2000</code> W/m<sup>2</sup>, an air temperature reading outside <code>-60</code> to <code>70</code> °C, a
 module temperature reading outside <code>-60</code> to <code>120</code> °C, or a wind speed reading outside <code>0</code> to
 <code>100</code> m/s is an error: the filter logs it and leaves the datum unchanged.</p>
@@ -6600,6 +6664,10 @@ module temperature reading outside <code>-60</code> to <code>120</code> °C, or 
 <tr>
 <td style="text-align: left;">POA Sensor Azimuth</td>
 <td style="text-align: left;">The angle of the <strong>POA Property</strong> sensor in degrees clockwise from true north, if it is not in the array plane. Defaults to the array <strong>Azimuth</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rear POA Property</td>
+<td style="text-align: left;">The name of the datum property to obtain a rear POA irradiance reading from, in W/m<sup>2</sup>, such as from a reference cell on the back of the array, facing the same way as the rear of the modules. Used only when <strong>Bifacial</strong> is enabled, in place of the modelled rear irradiance. Leave empty to model the rear irradiance. See <a href="#irradiance-readings">Irradiance readings</a> for more information.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Air Temperature Property</td>
@@ -6695,7 +6763,7 @@ module temperature reading outside <code>-60</code> to <code>120</code> °C, or 
 </tr>
 <tr>
 <td style="text-align: left;">Shade Factor</td>
-<td style="text-align: left;">The fractional rear-side irradiance loss from shading by the mounting structure, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>-0.02</code>.</td>
+<td style="text-align: left;">The fractional rear-side irradiance loss from shading by the mounting structure, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>-0.02</code>. Set to <code>0</code> if a <strong>Rear POA Property</strong> sensor already sees that shade.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Transmission Factor</td>
@@ -6735,7 +6803,15 @@ module temperature reading outside <code>-60</code> to <code>120</code> °C, or 
 </tr>
 <tr>
 <td style="text-align: left;">Loss Percent</td>
-<td style="text-align: left;">The total DC losses, in percent, from <code>0</code> to <code>100</code>, such as for soiling, shading, wiring and mismatch. Defaults to <code>11.42</code>, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running.</td>
+<td style="text-align: left;">The total DC losses, in percent, from <code>0</code> to <code>100</code>, such as for soiling, shading, wiring and mismatch. Defaults to <code>11.42</code>, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running. That includes 2% for wiring, so with a <strong>Wiring Loss Percent</strong> use <code>9.61</code> for the other default losses.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Low-Light Loss Percent</td>
+<td style="text-align: left;">How much lower the module efficiency is at 200 W/m<sup>2</sup> than at 1000 W/m<sup>2</sup>, in percent, from <code>0</code> to <code>20</code>, from the module datasheet: for example <code>3</code> for a relative efficiency of 97% at 200 W/m<sup>2</sup>, or <code>5</code> for a 500 W module that makes 95 W at 200 W/m<sup>2</sup> and 25 °C. The loss applies below 1000 W/m<sup>2</sup>, and most in the lowest light. Leave empty for the same efficiency at any irradiance, as in the standard PVWatts model.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Wiring Loss Percent</td>
+<td style="text-align: left;">The DC wiring loss at the <strong>DC Rating</strong>, in percent, from <code>0</code> to <code>20</code>. As resistive losses do, it falls in proportion to the power, so <code>2</code> is a 1% loss at half the <strong>DC Rating</strong>, whereas the <strong>Loss Percent</strong> is the same at any power. Take the wiring loss out of the <strong>Loss Percent</strong> when using it. Leave empty to include any wiring loss in the <strong>Loss Percent</strong>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Server URL</td>
@@ -6769,26 +6845,26 @@ filtered.</p>
 characteristics the arrays share at <code>/pm/pv-site</code> and those of each array at <code>/pm/pv-arrays/east</code>
 and <code>/pm/pv-arrays/west</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;pm&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;pv-site&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w">         </span><span class="mf">-36.8509</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w">         </span><span class="mf">174.7645</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w">        </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;pvArrayTilt&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;gammaPdc&quot;</span><span class="p">:</span><span class="w">    </span><span class="mf">-0.0035</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;racking&quot;</span><span class="p">:</span><span class="w">     </span><span class="s2">&quot;close_mount_glass_glass&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;installDate&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2021-03-01&quot;</span>
+<span class="w">  </span><span class="nt">"pm"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"pv-site"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"lat"</span><span class="p">:</span><span class="w">         </span><span class="mf">-36.8509</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"lon"</span><span class="p">:</span><span class="w">         </span><span class="mf">174.7645</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"zone"</span><span class="p">:</span><span class="w">        </span><span class="s2">"Pacific/Auckland"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"pvArrayTilt"</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"gammaPdc"</span><span class="p">:</span><span class="w">    </span><span class="mf">-0.0035</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"racking"</span><span class="p">:</span><span class="w">     </span><span class="s2">"close_mount_glass_glass"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"installDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2021-03-01"</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;pv-arrays&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;east&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w">           </span><span class="mi">6000</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;acRating&quot;</span><span class="p">:</span><span class="w">       </span><span class="mi">5000</span>
+<span class="w">    </span><span class="nt">"pv-arrays"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"east"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"pvArrayAzimuth"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"pdc0"</span><span class="p">:</span><span class="w">           </span><span class="mi">6000</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"acRating"</span><span class="p">:</span><span class="w">       </span><span class="mi">5000</span>
 <span class="w">      </span><span class="p">},</span>
-<span class="w">      </span><span class="nt">&quot;west&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">270</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w">           </span><span class="mi">4800</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;acRating&quot;</span><span class="p">:</span><span class="w">       </span><span class="mi">4000</span>
+<span class="w">      </span><span class="nt">"west"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"pvArrayAzimuth"</span><span class="p">:</span><span class="w"> </span><span class="mi">270</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"pdc0"</span><span class="p">:</span><span class="w">           </span><span class="mi">4800</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"acRating"</span><span class="p">:</span><span class="w">       </span><span class="mi">4000</span>
 <span class="w">      </span><span class="p">}</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
@@ -6952,6 +7028,14 @@ does not need, such as <code>pdc0</code>, so both filters can share the same met
 <td style="text-align: left;"><code>lossPercent</code></td>
 <td style="text-align: left;"><strong>Loss Percent</strong>, from <code>0</code> to <code>100</code></td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>lossLowLightPercent</code></td>
+<td style="text-align: left;"><strong>Low-Light Loss Percent</strong>, from <code>0</code> to <code>20</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lossWiringPercent</code></td>
+<td style="text-align: left;"><strong>Wiring Loss Percent</strong>, from <code>0</code> to <code>20</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="expressions">Expressions<a class="headerlink" href="#expressions" title="Permanent link">&para;</a></h2>
@@ -6992,8 +7076,12 @@ precedence over the result.</p>
 <td style="text-align: left;">Where the irradiance on the array came from: <code>ghi</code>, <code>poa</code>, or <code>ghi_from_poa</code>. See <a href="#irradiance-readings">Irradiance readings</a>.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>irradiance_source_back</code></td>
+<td style="text-align: left;">On a bifacial array, where the irradiance on the rear came from: <code>poa</code> for a <strong>Rear POA Property</strong> reading, otherwise <code>ghi</code> or <code>ghi_from_poa</code>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ghi</code>, <code>dni</code>, <code>dhi</code></td>
-<td style="text-align: left;">The global horizontal, direct normal, and diffuse horizontal irradiance used, in W/m<sup>2</sup>. Absent for a POA reading in the plane of a monofacial array, which needs none.</td>
+<td style="text-align: left;">The global horizontal, direct normal, and diffuse horizontal irradiance used, in W/m<sup>2</sup>. Absent without a GHI reading when a POA reading in the array plane needs none: on a monofacial array, or with a rear POA reading.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>poa_global</code></td>
@@ -7005,7 +7093,7 @@ precedence over the result.</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>poa_front</code>, <code>poa_back</code>, <code>shaded_fraction_front</code></td>
-<td style="text-align: left;">On a bifacial array, the front and rear-side irradiance, in W/m<sup>2</sup>, and when transposed the shaded fraction of the front.</td>
+<td style="text-align: left;">On a bifacial array, the front and rear-side irradiance, in W/m<sup>2</sup>, and when transposed the shaded fraction of the front. <code>poa_back</code> is the rear POA reading when there is one.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>effective_irradiance</code></td>
@@ -7040,8 +7128,8 @@ precedence over the result.</p>
 <td style="text-align: left;">The array's age in years since the <strong>Install Date</strong>, and the fraction of the <strong>DC Rating</strong> remaining at that age.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>loss_percent</code></td>
-<td style="text-align: left;">The <strong>Loss Percent</strong>.</td>
+<td style="text-align: left;"><code>loss_percent</code>, <code>loss_low_light_percent</code>, <code>loss_wiring_percent</code></td>
+<td style="text-align: left;">The <strong>Loss Percent</strong>, and the <strong>Low-Light Loss Percent</strong> and <strong>Wiring Loss Percent</strong> when set.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>date</code>, <code>zone</code>, <code>min_cos_zenith</code>, <code>max_zenith</code>, <code>albedo</code></td>
@@ -7057,36 +7145,36 @@ precedence over the result.</p>
 19 November 2026 with a GHI reading of 600 W/m<sup>2</sup>, an air temperature of 17 °C, and a wind speed of
 2 m/s, has these results:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-11-19T09:00:00+13:00&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;irradiance_source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ghi&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;ghi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">600.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;dni&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">889.6671607054991</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;dhi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">102.74230868109538</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">56.01847633648743</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">89.71062300559339</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;min_cos_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.065</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;max_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">87.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_global&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">798.7724065674765</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_direct&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">671.2496401256591</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">127.52276644181742</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_sky_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">124.96720341349754</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;poa_ground_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5555630283198765</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;aoi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.0187153014971</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;surface_tilt&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">15.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;surface_azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">90.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;effective_irradiance&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">793.5178842981701</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;temp_air&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">17.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;wind_speed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;temp_cell&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">54.72330083750544</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">6000.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;age&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">5.71937029431896</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;degradation_factor&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9717384619416162</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;loss_percent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">11.418206895118011</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;p_dc&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">3671.9312828967836</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;pac0&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">5000.0</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;p_ac&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">3533.504207879665</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;clipping&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">  </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-19T09:00:00+13:00"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"zone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pacific/Auckland"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"irradiance_source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ghi"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ghi"</span><span class="p">:</span><span class="w"> </span><span class="mf">600.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dni"</span><span class="p">:</span><span class="w"> </span><span class="mf">889.6671607054991</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dhi"</span><span class="p">:</span><span class="w"> </span><span class="mf">102.74230868109538</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"zenith"</span><span class="p">:</span><span class="w"> </span><span class="mf">56.01847633648743</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"azimuth"</span><span class="p">:</span><span class="w"> </span><span class="mf">89.71062300559339</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"min_cos_zenith"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.065</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"max_zenith"</span><span class="p">:</span><span class="w"> </span><span class="mf">87.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poa_global"</span><span class="p">:</span><span class="w"> </span><span class="mf">798.7724065674765</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poa_direct"</span><span class="p">:</span><span class="w"> </span><span class="mf">671.2496401256591</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poa_diffuse"</span><span class="p">:</span><span class="w"> </span><span class="mf">127.52276644181742</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poa_sky_diffuse"</span><span class="p">:</span><span class="w"> </span><span class="mf">124.96720341349754</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poa_ground_diffuse"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5555630283198765</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"aoi"</span><span class="p">:</span><span class="w"> </span><span class="mf">41.0187153014971</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"surface_tilt"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"surface_azimuth"</span><span class="p">:</span><span class="w"> </span><span class="mf">90.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"effective_irradiance"</span><span class="p">:</span><span class="w"> </span><span class="mf">793.5178842981701</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"temp_air"</span><span class="p">:</span><span class="w"> </span><span class="mf">17.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"wind_speed"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"temp_cell"</span><span class="p">:</span><span class="w"> </span><span class="mf">54.72330083750544</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pdc0"</span><span class="p">:</span><span class="w"> </span><span class="mf">6000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"age"</span><span class="p">:</span><span class="w"> </span><span class="mf">5.71937029431896</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"degradation_factor"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9717384619416162</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"loss_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">11.418206895118011</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"p_dc"</span><span class="p">:</span><span class="w"> </span><span class="mf">3671.9312828967836</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pac0"</span><span class="p">:</span><span class="w"> </span><span class="mf">5000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"p_ac"</span><span class="p">:</span><span class="w"> </span><span class="mf">3533.504207879665</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"clipping"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>Some example expressions with these results are:</p>
@@ -7191,6 +7279,69 @@ Rating</strong>, which takes an effective irradiance above about 1130 W/m<sup>2<
 6 kW each way, on a clear midsummer day in Auckland, it gave 0.06% less energy on a 9 kW inverter,
 and 0.18% less on a 7 kW inverter. The difference is from the inverter efficiency, which the
 filters calculate at each array's load rather than the inverter's total load.</p>
+<h3 id="site-export-limits">Site export limits<a class="headerlink" href="#site-export-limits" title="Permanent link">&para;</a></h3>
+<p>An export limit applies to all of a site's arrays together, so like a
+<a href="#shared-inverters">shared inverter</a>, it belongs in the expression that adds up their expected
+power. For example, for a site with five 100 kW inverters and an export limit of 400 kW, configure a
+filter for each inverter, each with an <strong>AC Rating</strong> of <code>100000</code> and its own <strong>Power Property</strong>,
+from <code>watts_expected_1</code> to <code>watts_expected_5</code>. Then add an Expression filter with these expressions:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Property Type</th>
+<th style="text-align: left;">Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>watts_expected</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>watts_expected_1 + watts_expected_2 + watts_expected_3 + watts_expected_4 + watts_expected_5</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>watts_expected_limited</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>min(watts_expected, 400000)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>curtailed</code></td>
+<td style="text-align: left;">Status</td>
+<td style="text-align: left;"><code>watts_expected &gt; 400000 ? 1 : 0</code></td>
+</tr>
+</tbody>
+</table>
+<p>The Expression filter evaluates its expressions in order, so each can use the results of those
+before it. Keeping both expected power values is worthwhile:</p>
+<ul>
+<li>Comparing the actual power with <code>watts_expected_limited</code> stops curtailment from looking like a
+  fault.</li>
+<li>The difference between the two, with a <a href="#expected-energy">Virtual Meter</a> on each, is the energy
+  lost to the limit.</li>
+<li><code>curtailed</code> marks the times when individual inverters run below their own expected power.</li>
+</ul>
+<p>If the site has its own load, the limit applies to the power exported after that load, so the
+inverters can generate up to the limit plus the load. For example, with a load meter datum stream
+<code>/load/1</code> whose <code>watts</code> property is the site's consumption, the <code>watts_expected_limited</code> expression
+could be:</p>
+<div class="highlight"><pre><span></span><code>hasLatest('/load/1') ? min(watts_expected, 400000 + latest('/load/1').watts) : min(watts_expected, 400000)
+</code></pre></div>
+<p>A dynamic export limit that is available as a datum property can be read the same way.</p>
+<h3 id="ac-losses">AC losses<a class="headerlink" href="#ac-losses" title="Permanent link">&para;</a></h3>
+<p>The expected AC power is at the inverters' output. Which AC losses to add depends on where the
+actual power you compare it with is measured:</p>
+<ul>
+<li><strong>From the inverters' own readings:</strong> no AC losses apply.</li>
+<li><strong>From a meter at the grid connection:</strong> add the losses in the cables and any transformer
+  between the inverters and the meter.</li>
+</ul>
+<p>As in DC wiring, the resistive losses in AC cables grow with the square of the current. For
+example, for an AC cable loss of 0.5% at 400 kW on the site above, add an expression for the same
+<code>watts_expected</code> property after the one that adds up the arrays:</p>
+<div class="highlight"><pre><span></span><code>watts_expected - 0.005 * watts_expected * watts_expected / 400000
+</code></pre></div>
+<p>That takes off 0.5% at 400 kW, and 0.25% at 200 kW. Apply any export limit after these losses, as
+it is the power at the meter that the limit applies to.</p>
 <h2 id="expected-energy">Expected energy<a class="headerlink" href="#expected-energy" title="Permanent link">&para;</a></h2>
 <p>A <a href="../virtual-meter/">Virtual Meter</a> filter can turn the expected power into expected energy, to
 compare with the energy an inverter or meter reports. For example, a virtual meter with these
@@ -7305,7 +7456,7 @@ expected power of the east array in the <a href="#metadata-parameters">metadata 
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.annotate", "content.code.copy", "content.code.select", "navigation.indexes", "navigation.instant", "navigation.path", "navigation.tracking", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../../js/open_in_new_tab.js"></script>
       
