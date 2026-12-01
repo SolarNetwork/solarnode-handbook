@@ -1,0 +1,7314 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://solarnetwork.github.io/solarnode-handbook/users/datum-filters/pvlib-expgen/">
+      
+      
+        <link rel="prev" href="../property/">
+      
+      
+        <link rel="next" href="../pvlib/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>PV Expected Generation - SolarNode Handbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../css/sn.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="amber" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pv-expected-generation-datum-filter" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="SolarNode Handbook" class="md-header__button md-logo" aria-label="SolarNode Handbook" data-md-component="logo">
+      
+  <img src="../../../images/solarnode-icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SolarNode Handbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              PV Expected Generation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="amber" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="amber" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="SolarNode Handbook" class="md-nav__button md-logo" aria-label="SolarNode Handbook" data-md-component="logo">
+      
+  <img src="../../../images/solarnode-icon.svg" alt="logo">
+
+    </a>
+    SolarNode Handbook
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../setup-app/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup App
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_3" id="__nav_1_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Setup App
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/login/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Login
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/home/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../setup-app/settings/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_3_4" id="__nav_1_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/datum-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/datum-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/op-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operational Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/local-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local State
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/settings/backups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../setup-app/system/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_3_5" id="__nav_1_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/system/certificates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/system/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/system/host-aliases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host Aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/system/restart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/system/reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../setup-app/tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_3_6" id="__nav_1_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/tools/controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/tools/command-console/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command Console
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/tools/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Profile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup-app/security-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command Line Tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-historian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Historian
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../datum-sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_7" id="__nav_1_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Datum Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/bacnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BACnet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/canbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/dnp3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DNP3 Control Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/fixed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/modbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/os-stats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OS Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../datum-sources/sunspec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SunSpec Modbus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_8" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Filters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_8" id="__nav_1_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_1_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Datum Filters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filter Chain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-updater/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Updater
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../downsample/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Downsample
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../expression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../instructor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instructor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../join/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Join
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metric-harvester/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metric Harvester
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../op-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operational Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parameter-expression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter Expression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../property/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Property
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PV Expected Generation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PV Expected Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#irradiance-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Irradiance readings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metadata-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metadata Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multiple-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multiple arrays
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multiple arrays">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-irradiance-sensor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irradiance sensor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-sensor-for-each-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A sensor for each array
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-inverters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared inverters
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expected-energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expected energy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pvlib-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pvlib server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pvlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    POAI Calculator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rounded-timestamp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rounded Timestamp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../split/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Split
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tariff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tariff
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../throttle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Throttle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timeout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unchanged-property/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unchanged Property
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unchanged/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unchanged
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../virtual-meter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual Meter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../controls/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Controls
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_9" id="__nav_1_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Controls
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../controls/bacnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BACnet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../controls/conductor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conductor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../controls/gpio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPIO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../controls/modbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../instructions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instructions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_10" id="__nav_1_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Instructions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_10_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../instructions/topics/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topics
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_10_2" id="__nav_1_10_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_10_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_10_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Topics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/cancel-instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CancelInstruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/datum-expression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DatumExpression
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/datum-source-metadata-clear-cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DatumSourceMetadataClearCache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/demand-balance-generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DemandBalanceGeneration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/disable-operational-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DisableOperationalModes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/enable-operational-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EnableOperationalModes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/execute-instructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ExecuteInstructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/logging-set-level/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoggingSetLevel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/orchestrate-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OrchestrateControls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/renew-certificate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RenewCertificate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/set-control-parameter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SetControlParameter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/set-operating-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SetOperatingState
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/shed-load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShedLoad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/signal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/start-remote-ssh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StartRemoteSsh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/stop-remote-ssh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StopRemoteSsh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/system-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemConfiguration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/system-configure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemConfigure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/system-reboot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemReboot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/system-restart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemRestart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/update-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UpdatePlatform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../instructions/topics/update-setting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UpdateSetting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../io/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O Integrations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_11" id="__nav_1_11_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I/O Integrations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/bacnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BACnet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/canbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CAN Bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/dnp3-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DNP3 Client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/dnp3-outstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DNP3 Outstation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/dnp3-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DNP3 Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/modbus-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../io/modbus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../solarflux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SolarFlux
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_13" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../sysadmin/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Administration
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1_13" id="__nav_1_13_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Administration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sysadmin/date-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Date and Time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sysadmin/networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sysadmin/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Maintenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sysadmin/solarnode-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SolarNode Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sysadmin/solarssh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SolarSSH
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../remote-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remote Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expressions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../local-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local State
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tariff-schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tariff Schedules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../op-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operational Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../placeholders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placeholders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../recipes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Recipes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../recipes/datum-filters/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Filters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Datum Filters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../recipes/datum-filters/main-filter-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main Filter Chain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../recipes/datum-filters/daily-limit-tracking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daily Limit Tracking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../recipes/datum-filters/peak-tracking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Peak Tracking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/osgi/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plugins
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/osgi/manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/osgi/life-cycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Life cycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/osgi/configuration-admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Admin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/osgi/blueprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blueprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/osgi/blueprint-compendium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blueprint Compendium
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/settings/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/settings/provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/settings/specifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setting Specifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/settings/resource-handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setting Resource Handler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/settings/singleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Singleton Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/settings/factory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Factory Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Services
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/backup-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/closeable-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Closeable Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/datum-data-source-poll-job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Data Source Poll Job
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/datum-data-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Data Source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/datum-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/datum-queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum Queue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/job-scheduler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Job Scheduler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/placeholder-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placeholder Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/settings-db/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/settings-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/sql-database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/task-executor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Task Executor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/services/task-scheduler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Task Scheduler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/instructions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instructions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Instructions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/instructions/handler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    InstructionHandler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/instructions/local-instructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/integrations/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integrations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/integrations/rest/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REST
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6_2" id="__nav_3_6_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    REST
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/rest/datum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datum
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/rest/identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/rest/instructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/rest/nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSocket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developers/integrations/stomp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STOMP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6_4" id="__nav_3_6_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    STOMP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/stomp/connecting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connecting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/stomp/authenticating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authenticating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/stomp/subscribing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subscribing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developers/integrations/stomp/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#irradiance-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Irradiance readings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metadata-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metadata Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multiple-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multiple arrays
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multiple arrays">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-irradiance-sensor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irradiance sensor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-sensor-for-each-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A sensor for each array
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-inverters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared inverters
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expected-energy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expected energy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pvlib-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pvlib server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    User Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Datum Filters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="pv-expected-generation-datum-filter">PV Expected Generation Datum Filter<a class="headerlink" href="#pv-expected-generation-datum-filter" title="Permanent link">&para;</a></h1>
+<p>The <a href="https://github.com/SolarNetwork/solarnetwork-node/blob/develop/net.solarnetwork.node.datum.filter.pvlib/README-ExpectedPower.md">PV Expected Generation Datum Filter</a> provides a way to inject the <em>expected</em> power of a PV
+array, based on a set of PV characteristics and a global horizontal irradiance (GHI) or
+plane-of-array (POA) irradiance property value, such as from a pyranometer or reference cell
+deployed with the PV system. Comparing the expected power with the power the array actually
+generates shows when the array is underperforming, for example from a fault, soiling, or shading,
+and a <a href="../virtual-meter/">Virtual Meter</a> can turn the expected power into
+<a href="#expected-energy">expected energy</a>.</p>
+<p>The filter uses the <a href="https://pvlib-python.readthedocs.io/">pvlib</a> library to model the array, and calculates the irradiance on the
+array the same way as the <a href="../pvlib/">POA Irradiance Calculator</a>. Each filter models one array, so a
+site with several arrays configures one filter per array, as described in
+<a href="#multiple-arrays">Multiple arrays</a>.</p>
+<div class="admonition info">
+<p class="admonition-title">Info</p>
+<p>This filter is provided by the <a href="https://github.com/SolarNetwork/solarnetwork-node/blob/develop/net.solarnetwork.node.datum.filter.pvlib/">pvlib Datum Filters</a> plugin, which is provided by the
+<a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNodeOS#solarnode-app-datumfilters-pvlib"><code>solarnode-app-datumfilters-pvlib</code></a>
+<a href="../../setup-app/system/packages/">package</a> in SolarNodeOS. It is a <a href="../../setup-app/settings/datum-filters/#user-datum-filters">User Datum Filter</a>,
+listed as <strong>PV Expected Power Calculator (pvlib)</strong>.</p>
+</div>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>Configure the filter's <strong>Source ID</strong> to match the datum stream with the irradiance readings, such as
+from a weather station. For each datum with an irradiance reading, the filter passes the PV
+characteristics and the datum's readings to the <a href="#pvlib-server">pvlib server</a> on the node, which
+calculates the expected power at the datum's date in these steps:</p>
+<ol>
+<li><strong>Sun position:</strong> the position of the sun at the array's location.</li>
+<li><strong>Irradiance on the array:</strong> a GHI reading is split into its direct and diffuse parts with the
+    Erbs model, then <em>transposed</em> onto the array plane with the <strong>Transposition Model</strong>. A POA
+    reading from a sensor in the array plane is used as it is. With <strong>Tracking</strong> the array plane
+    follows a single-axis tracker, and with <strong>Bifacial</strong> the irradiance on the rear of the array is
+    added, from pvlib's <em>infinite sheds</em> model. See <a href="#irradiance-readings">Irradiance readings</a> for
+    the details.</li>
+<li><strong>Effective irradiance:</strong> the irradiance the cells receive. For transposed irradiance this
+    excludes the direct light the module glass reflects at the sun's angle of incidence, from
+    pvlib's <em>physical</em> incidence angle modifier. A POA reading is used as the effective
+    irradiance, as a reference cell sees much the same reflection as the modules.</li>
+<li><strong>Cell temperature:</strong> from the SAPM cell temperature model, with the parameters for the
+    <strong>Racking</strong>. The model uses a module temperature reading if the datum has one, otherwise the
+    air temperature and wind speed readings, or <code>20</code> °C and <code>1</code> m/s without them.</li>
+<li><strong>DC power:</strong> from the PVWatts DC model. The <strong>DC Rating</strong>, derated for the array's age if it
+    has an <strong>Install Date</strong>, is scaled by the effective irradiance relative to 1000 W/m<sup>2</sup> and
+    corrected for the cell temperature with the <strong>Temperature Coefficient</strong>, less the <strong>Loss
+    Percent</strong>.</li>
+<li><strong>AC power:</strong> from the PVWatts inverter model, with the <strong>Inverter Efficiency</strong>, and clipped at
+    the <strong>AC Rating</strong>.</li>
+</ol>
+<p>The filter then sets the <strong>Power Property</strong>, <code>watts_expected</code> by default, to the expected AC power,
+and evaluates any <a href="#expressions">Expressions</a>, which can use the values calculated along the way.
+The PVWatts models need only values from module and inverter datasheets, rather than detailed
+module and inverter parameters.</p>
+<div class="admonition note">
+<p class="admonition-title">Expected means if everything is running</p>
+<p>The expected power is what the array should generate if everything is running, so the model
+does not include:</p>
+<ul>
+<li>shading from the horizon or nearby objects, other than the flat allowance in <strong>Loss Percent</strong></li>
+<li>snow, soiling that changes over time, or the spectrum of the light</li>
+<li>export limits, curtailment, or inverter and string outages</li>
+<li>anything that takes time, such as the modules warming up: each datum is calculated on its own</li>
+</ul>
+<p>Actual power below the expected power is a reason to look for a cause, rather than proof of a
+fault.</p>
+</div>
+<h3 id="irradiance-readings">Irradiance readings<a class="headerlink" href="#irradiance-readings" title="Permanent link">&para;</a></h3>
+<p>The filter applies only to datum with a number for the <strong>GHI Property</strong>, the <strong>POA Property</strong>, or
+both. It leaves any other datum unchanged. A reading below <code>0</code>, such as a pyranometer's offset at
+night, is taken as <code>0</code>.</p>
+<p>A POA sensor is in the array plane unless its <strong>POA Sensor Tilt</strong> or <strong>POA Sensor Azimuth</strong> is set to
+an orientation other than the array's. With <strong>Tracking</strong>, a sensor with no orientation set is taken
+to be on the tracker, in the array plane, and a sensor with an orientation set is fixed, so not in
+the array plane. The irradiance on the array then comes from:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Readings</th>
+<th style="text-align: left;">Irradiance on the array</th>
+<th style="text-align: left;"><code>irradiance_source</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">GHI only</td>
+<td style="text-align: left;">Transposed from the GHI reading.</td>
+<td style="text-align: left;"><code>ghi</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">POA in the array plane, with or without GHI</td>
+<td style="text-align: left;">The POA reading. The rear of a bifacial array is transposed from the GHI reading, or without one from the GHI that gives the POA reading.</td>
+<td style="text-align: left;"><code>poa</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">POA at another orientation, without GHI</td>
+<td style="text-align: left;">Transposed from the GHI that gives the POA reading at the sensor's orientation.</td>
+<td style="text-align: left;"><code>ghi_from_poa</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">GHI, and POA at another orientation</td>
+<td style="text-align: left;">Transposed from the GHI reading. The POA reading is not used.</td>
+<td style="text-align: left;"><code>ghi</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>irradiance_source</code> <a href="#expressions">result</a> shows which applied to a datum.</p>
+<p>An irradiance reading above <code>2000</code> W/m<sup>2</sup>, an air temperature reading outside <code>-60</code> to <code>70</code> °C, a
+module temperature reading outside <code>-60</code> to <code>120</code> °C, or a wind speed reading outside <code>0</code> to
+<code>100</code> m/s is an error: the filter logs it and leaves the datum unchanged.</p>
+<h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
+<figure>
+<p><img alt="PV Expected Generation filter component settings" loading="lazy" src="../../../images/users/datum-filters/pvlib-expgen-filter-settings%402x.png" width="1045" /></p>
+</figure>
+<p>In addition to the <a href="../#common-datum-filter-settings">Common Settings</a>, the following general settings are available:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Metadata Service</td>
+<td style="text-align: left;">The <strong>Service Name</strong> of the Metadata Service to obtain the PV characteristics from. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Metadata Path</td>
+<td style="text-align: left;">The <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> that will resolve the PV characteristics from the configured <strong>Metadata Service</strong> or the datum metadata of the datum stream being filtered, for example <code>/pm/pv-site</code>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Alternate Metadata Path</td>
+<td style="text-align: left;">An alternate <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata-filter-key-paths">metadata path</a> that will resolve the PV characteristics from the configured <strong>Metadata Service</strong> or the datum metadata of the datum stream being filtered, for example <code>/pm/pv-arrays/east</code>. Its characteristics override those at the <strong>Metadata Path</strong>. See <a href="#metadata-parameters">Metadata Parameters</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Use Node Location</td>
+<td style="text-align: left;">If enabled, then the location configured for this node in SolarNetwork will be used in preference to the <strong>Latitude</strong>, <strong>Longitude</strong>, and <strong>Altitude</strong> settings configured on this filter.</td>
+</tr>
+<tr>
+<td style="text-align: left;">GHI Property</td>
+<td style="text-align: left;">The name of the datum property to obtain the GHI irradiance reading from, in W/m<sup>2</sup>. Leave empty to use only the <strong>POA Property</strong>. Defaults to <code>irradiance</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">POA Property</td>
+<td style="text-align: left;">The name of the datum property to obtain a POA irradiance reading from, in W/m<sup>2</sup>, such as from a reference cell. Leave empty to use only the <strong>GHI Property</strong>. See <a href="#irradiance-readings">Irradiance readings</a> for how the two are used.</td>
+</tr>
+<tr>
+<td style="text-align: left;">POA Sensor Tilt</td>
+<td style="text-align: left;">The tilt of the <strong>POA Property</strong> sensor in degrees from horizontal, from <code>-90</code> to <code>90</code>, if it is not in the array plane. Defaults to the array <strong>Tilt</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">POA Sensor Azimuth</td>
+<td style="text-align: left;">The angle of the <strong>POA Property</strong> sensor in degrees clockwise from true north, if it is not in the array plane. Defaults to the array <strong>Azimuth</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Air Temperature Property</td>
+<td style="text-align: left;">The name of the datum property to obtain the air temperature reading from, in °C, to calculate the cell temperature. Without a reading <code>20</code> is used. Not used when the datum has a <strong>Module Temperature Property</strong> reading. Defaults to <code>temp</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Wind Speed Property</td>
+<td style="text-align: left;">The name of the datum property to obtain the wind speed reading from, in m/s, to calculate the cell temperature. Without a reading <code>1</code> is used. Not used when the datum has a <strong>Module Temperature Property</strong> reading. Defaults to <code>wspeed</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Module Temperature Property</td>
+<td style="text-align: left;">The name of the datum property to obtain a module back-surface temperature reading from, in °C. When the datum has this reading, the cell temperature is calculated from it instead of the air temperature and wind speed.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Power Property</td>
+<td style="text-align: left;">The name of the datum property to populate with the expected power, in W. Defaults to <code>watts_expected</code>. Leave empty to add only the <strong>Expressions</strong> properties.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Latitude</td>
+<td style="text-align: left;">The decimal latitude of the PV system.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Longitude</td>
+<td style="text-align: left;">The decimal longitude of the PV system.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Altitude</td>
+<td style="text-align: left;">The altitude of the PV system, in meters above sea level. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Time Zone</td>
+<td style="text-align: left;">The identifier of the time zone of the PV system, for example <code>Pacific/Auckland</code>. If not specified then the node's time zone will be used.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Azimuth</td>
+<td style="text-align: left;">The angle of the PV array in degrees clockwise from true north that the PV system is facing.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tilt</td>
+<td style="text-align: left;">The angle of the PV array in degrees from horizontal, from <code>0</code> (facing directly upwards) to <code>90</code> (facing the horizon).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Minimum cos(zenith)</td>
+<td style="text-align: left;">The minimum value of <code>cos(zenith)</code> to allow when calculating the global clearness index. Defaults to <code>0.065</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maximum Zenith</td>
+<td style="text-align: left;">The maximum zenith value to allow in DNI calculation. Defaults to <code>87</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tracking</td>
+<td style="text-align: left;">If enabled, model a single-axis tracker: the <strong>Tilt</strong> and <strong>Azimuth</strong> settings are ignored and the array orientation is calculated from the sun position and the tracker axis settings.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Axis Tilt</td>
+<td style="text-align: left;">The tilt of the tracker axis in degrees from horizontal. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Axis Azimuth</td>
+<td style="text-align: left;">The angle of the tracker axis in degrees clockwise from true north, for example <code>0</code> for a north-south axis. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maximum Angle</td>
+<td style="text-align: left;">The maximum tracker rotation angle in degrees from horizontal. Defaults to <code>90</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Backtrack</td>
+<td style="text-align: left;">If enabled, apply backtracking to avoid row-to-row shading, using the <strong>Ground Coverage Ratio</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ground Coverage Ratio</td>
+<td style="text-align: left;">The ratio of PV row width to row spacing, used when <strong>Backtrack</strong> or <strong>Bifacial</strong> is enabled. Defaults to <code>0.2857</code>. Set a realistic value in bifacial mode, as the default overstates the rear-side gain.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bifacial</td>
+<td style="text-align: left;">If enabled, model bifacial modules in long rows on flat ground: the POA irradiance then includes the rear-side irradiance, weighted by the <strong>Bifaciality</strong> and loss factors. Not suitable for rooftop or canopy sites.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bifaciality</td>
+<td style="text-align: left;">The ratio of rear to front module efficiency, from <code>0</code> to <code>1</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>0.8</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Albedo</td>
+<td style="text-align: left;">The fraction of irradiance reflected by the ground, from <code>0</code> to <code>1</code>, for example <code>0.2</code> for grass or <code>0.8</code> for fresh snow. Defaults to <code>0.25</code>. Applies with or without <strong>Bifacial</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Row Height</td>
+<td style="text-align: left;">The height of the PV row center above the ground, in the same units as <strong>Row Pitch</strong>, greater than <code>0</code> up to <code>100</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>1.5</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Row Pitch</td>
+<td style="text-align: left;">The distance between adjacent PV rows, in the same units as <strong>Row Height</strong>, greater than <code>0</code> up to <code>1000</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>5</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Shade Factor</td>
+<td style="text-align: left;">The fractional rear-side irradiance loss from shading by the mounting structure, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>-0.02</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transmission Factor</td>
+<td style="text-align: left;">The fractional rear-side irradiance loss from module features such as the junction box, from <code>-1</code> to <code>0</code>, used when <strong>Bifacial</strong> is enabled. Defaults to <code>0</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Transposition Model</td>
+<td style="text-align: left;">The <a href="https://pvlib-python.readthedocs.io/en/stable/reference/irradiance/transposition.html">transposition model</a> to determine diffuse irradiance from the sky on a tilted surface: <strong>Hay &amp; Davies</strong> (the default) or <strong>Perez-Driesse</strong>. With <strong>Bifacial</strong> enabled, <strong>Hay &amp; Davies</strong> is always used.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DC Rating</td>
+<td style="text-align: left;">The DC nameplate rating of the PV array, in W, such as the sum of the ratings of its modules. Required, here or in metadata: without it, the filter logs a warning and leaves the datum unchanged.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Temperature Coefficient (1/°C)</td>
+<td style="text-align: left;">The power temperature coefficient of the modules, as a fraction per °C rather than a percentage, from <code>-0.02</code> to <code>0</code>: for example <code>-0.0035</code> for a datasheet value of <code>-0.35%/°C</code>. Defaults to <code>-0.004</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Racking</td>
+<td style="text-align: left;">How the modules are mounted, which sets the parameters of the cell temperature model: <strong>Open rack, glass-polymer modules</strong> (the default), <strong>Open rack, glass-glass modules</strong>, <strong>Close roof mount, glass-glass modules</strong>, or <strong>Insulated back, glass-polymer modules</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Install Date</td>
+<td style="text-align: left;">The date the PV array was installed, like <code>2021-03-01</code>, to derate the <strong>DC Rating</strong> for its age by the <strong>Degradation Rate</strong>. Leave empty for no derating.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Degradation Rate</td>
+<td style="text-align: left;">The annual degradation of the <strong>DC Rating</strong>, as a fraction from <code>0</code> to <code>0.1</code>, used with the <strong>Install Date</strong>. Defaults to <code>0.005</code>, or 0.5% a year.</td>
+</tr>
+<tr>
+<td style="text-align: left;">AC Rating</td>
+<td style="text-align: left;">The inverter AC rating, in W, where the expected power clips. Defaults to the <strong>DC Rating</strong> times the <strong>Inverter Efficiency</strong>. For an array that shares its inverter with others, leave this empty, and clip the sum of their expected power in an expression instead. See <a href="#shared-inverters">Shared inverters</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inverter Efficiency</td>
+<td style="text-align: left;">The nominal inverter efficiency, from <code>0</code> (exclusive) to <code>1</code>. Defaults to <code>0.96</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Loss Percent</td>
+<td style="text-align: left;">The total DC losses, in percent, from <code>0</code> to <code>100</code>, such as for soiling, shading, wiring and mismatch. Defaults to <code>11.42</code>, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Server URL</td>
+<td style="text-align: left;">The URL of the <a href="#pvlib-server">pvlib server</a> to calculate with. Defaults to <code>http://127.0.0.1:8099</code>, the server SolarNodeOS runs on the node. Leave empty to run the <strong>Command</strong> instead.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Command</td>
+<td style="text-align: left;">The external command to run when the <strong>Server URL</strong> is empty, where the parameters and readings will be passed as arguments and the calculation results are returned. Defaults to <code>/var/lib/solarnode/bin/pv-expected-power</code>. See <a href="#command">Command</a> for more information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Timeout</td>
+<td style="text-align: left;">The maximum number of seconds to wait for the <strong>Server URL</strong> to connect and respond, or for the <strong>Command</strong> to finish, after which the request or command is stopped. Set to <code>0</code> to wait forever. Defaults to <code>60</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Power Result Key</td>
+<td style="text-align: left;">The result key to extract for the <strong>Power Property</strong>: <code>p_ac</code> (the default) for the expected AC power, or <code>p_dc</code> for the expected DC power.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Expressions</td>
+<td style="text-align: left;">A list of expression configurations that are evaluated to populate datum property values. All the calculation results are available to them by their result keys. See <a href="#expressions">Expressions</a> below.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="metadata-parameters">Metadata Parameters<a class="headerlink" href="#metadata-parameters" title="Permanent link">&para;</a></h2>
+<p>This filter can look up the PV characteristics from SolarNetwork <a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-global-objects#metadata">metadata</a>, so that many
+filters can share them. If either <strong>Metadata Path</strong> or <strong>Alternate Metadata Path</strong> are configured,
+then the filter will look for a metadata object with properties as shown below, from any configured
+<strong>Metadata Service</strong> and from the datum metadata associated with the source ID of the datum being
+filtered.</p>
+<p>For example, a site with an east and a west array, each on its own inverter, could keep the
+characteristics the arrays share at <code>/pm/pv-site</code> and those of each array at <code>/pm/pv-arrays/east</code>
+and <code>/pm/pv-arrays/west</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;pm&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;pv-site&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w">         </span><span class="mf">-36.8509</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w">         </span><span class="mf">174.7645</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w">        </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;pvArrayTilt&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;gammaPdc&quot;</span><span class="p">:</span><span class="w">    </span><span class="mf">-0.0035</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;racking&quot;</span><span class="p">:</span><span class="w">     </span><span class="s2">&quot;close_mount_glass_glass&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;installDate&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2021-03-01&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;pv-arrays&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;east&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w">           </span><span class="mi">6000</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;acRating&quot;</span><span class="p">:</span><span class="w">       </span><span class="mi">5000</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;west&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;pvArrayAzimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">270</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w">           </span><span class="mi">4800</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;acRating&quot;</span><span class="p">:</span><span class="w">       </span><span class="mi">4000</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The east array's filter would then have a <strong>Metadata Path</strong> of <code>/pm/pv-site</code> and an <strong>Alternate
+Metadata Path</strong> of <code>/pm/pv-arrays/east</code>, and the west array's filter the same <strong>Metadata Path</strong> and
+an <strong>Alternate Metadata Path</strong> of <code>/pm/pv-arrays/west</code>.</p>
+<p>The filter merges all possible PV characteristics from the settings on the filter itself and
+metadata, in the following order, with <strong>later sources overriding</strong> earlier sources:</p>
+<ol>
+<li>Filter settings</li>
+<li>Metadata from the configured <strong>Metadata Service</strong>, at the <strong>Metadata Path</strong> and then the
+    <strong>Alternate Metadata Path</strong></li>
+<li>Datum metadata associated with the source ID of the datum being filtered, at the <strong>Metadata
+    Path</strong> and then the <strong>Alternate Metadata Path</strong></li>
+<li><strong>Latitude, longitude, and altitude</strong> from the location configured for the node in SolarNetwork,
+    if <strong>Use Node Location</strong> is enabled</li>
+</ol>
+<p>An invalid metadata value, such as a <code>pdc0</code> of <code>-1</code>, is logged and ignored, so the value from an
+earlier source is used instead.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The <a href="../pvlib/">POA Irradiance Calculator</a> uses the same metadata keys, and ignores the keys it
+does not need, such as <code>pdc0</code>, so both filters can share the same metadata.</p>
+</div>
+<p>The supported metadata parameters are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metadata Key</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>poaSensorTilt</code></td>
+<td style="text-align: left;"><strong>POA Sensor Tilt</strong>, in degrees from horizontal, from <code>-90</code> to <code>90</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poaSensorAzimuth</code></td>
+<td style="text-align: left;"><strong>POA Sensor Azimuth</strong>, in degrees clockwise from north</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lat</code></td>
+<td style="text-align: left;"><strong>Latitude</strong>, in decimal degrees</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lon</code></td>
+<td style="text-align: left;"><strong>Longitude</strong>, in decimal degrees</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>alt</code></td>
+<td style="text-align: left;"><strong>Altitude</strong>, in meters above sea level</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>zone</code></td>
+<td style="text-align: left;"><strong>Time Zone</strong> identifier, for example <code>Pacific/Auckland</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvArrayAzimuth</code></td>
+<td style="text-align: left;"><strong>Azimuth</strong> of the PV array, in degrees clockwise from north</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvArrayTilt</code></td>
+<td style="text-align: left;"><strong>Tilt</strong> of the PV array, in degrees from horizontal</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>minCosZenith</code></td>
+<td style="text-align: left;"><strong>Minimum cos(zenith)</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>maxZenith</code></td>
+<td style="text-align: left;"><strong>Maximum Zenith</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tracking</code></td>
+<td style="text-align: left;"><strong>Tracking</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvAxisTilt</code></td>
+<td style="text-align: left;"><strong>Axis Tilt</strong>, in degrees from horizontal</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvAxisAzimuth</code></td>
+<td style="text-align: left;"><strong>Axis Azimuth</strong>, in degrees clockwise from north</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>maxAngle</code></td>
+<td style="text-align: left;"><strong>Maximum Angle</strong>, in degrees from horizontal, greater than <code>0</code> up to <code>180</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>backtrack</code></td>
+<td style="text-align: left;"><strong>Backtrack</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>gcr</code></td>
+<td style="text-align: left;"><strong>Ground Coverage Ratio</strong>, greater than <code>0</code> up to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifacial</code></td>
+<td style="text-align: left;"><strong>Bifacial</strong>, <code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifaciality</code></td>
+<td style="text-align: left;"><strong>Bifaciality</strong>, from <code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>albedo</code></td>
+<td style="text-align: left;"><strong>Albedo</strong>, from <code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvRowHeight</code></td>
+<td style="text-align: left;"><strong>Row Height</strong>, greater than <code>0</code> up to <code>100</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pvRowPitch</code></td>
+<td style="text-align: left;"><strong>Row Pitch</strong>, greater than <code>0</code> up to <code>1000</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shadeFactor</code></td>
+<td style="text-align: left;"><strong>Shade Factor</strong>, from <code>-1</code> to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>transmissionFactor</code></td>
+<td style="text-align: left;"><strong>Transmission Factor</strong>, from <code>-1</code> to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>transpositionModel</code></td>
+<td style="text-align: left;"><strong>Transposition Model</strong>, <code>haydavies</code> or <code>perez-driesse</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pdc0</code></td>
+<td style="text-align: left;"><strong>DC Rating</strong>, in W</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>gammaPdc</code></td>
+<td style="text-align: left;"><strong>Temperature Coefficient</strong>, from <code>-0.02</code> to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>racking</code></td>
+<td style="text-align: left;"><strong>Racking</strong>, one of <code>open_rack_glass_polymer</code>, <code>open_rack_glass_glass</code>, <code>close_mount_glass_glass</code>, or <code>insulated_back_glass_polymer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>installDate</code></td>
+<td style="text-align: left;"><strong>Install Date</strong>, like <code>2021-03-01</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>degradationRate</code></td>
+<td style="text-align: left;"><strong>Degradation Rate</strong>, from <code>0</code> to <code>0.1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>acRating</code></td>
+<td style="text-align: left;"><strong>AC Rating</strong>, in W</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>inverterEfficiency</code></td>
+<td style="text-align: left;"><strong>Inverter Efficiency</strong>, from <code>0</code> (exclusive) to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lossPercent</code></td>
+<td style="text-align: left;"><strong>Loss Percent</strong>, from <code>0</code> to <code>100</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="expressions">Expressions<a class="headerlink" href="#expressions" title="Permanent link">&para;</a></h2>
+<p>Any number of <a href="../../expressions/">expressions</a> can be configured on the <strong>Expressions</strong> list. Expressions can
+reference datum properties as usual, including the <strong>Power Property</strong>, and additionally any of the
+calculation results by their result key. A datum property with the same name as a result key takes
+precedence over the result.</p>
+<figure>
+<p><img alt="PV Expected Generation filter component expression settings" loading="lazy" src="../../../images/users/datum-filters/pvlib-expgen-filter-expression-settings%402x.png" width="1045" /></p>
+</figure>
+<p>The available calculation results properties are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Result Key</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>p_ac</code></td>
+<td style="text-align: left;">The expected AC power, in W.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>p_dc</code></td>
+<td style="text-align: left;">The expected DC power, in W.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pac0</code></td>
+<td style="text-align: left;">The AC power limit of the inverter, in W: the <strong>AC Rating</strong>, or the <strong>DC Rating</strong> times the <strong>Inverter Efficiency</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>clipping</code></td>
+<td style="text-align: left;"><code>true</code> if the expected AC power has reached <code>pac0</code>, otherwise <code>false</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>irradiance_source</code></td>
+<td style="text-align: left;">Where the irradiance on the array came from: <code>ghi</code>, <code>poa</code>, or <code>ghi_from_poa</code>. See <a href="#irradiance-readings">Irradiance readings</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ghi</code>, <code>dni</code>, <code>dhi</code></td>
+<td style="text-align: left;">The global horizontal, direct normal, and diffuse horizontal irradiance used, in W/m<sup>2</sup>. Absent for a POA reading in the plane of a monofacial array, which needs none.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poa_global</code></td>
+<td style="text-align: left;">The irradiance on the array, in W/m<sup>2</sup>. On a bifacial array this includes the weighted rear-side irradiance.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poa_direct</code>, <code>poa_diffuse</code>, <code>poa_sky_diffuse</code>, <code>poa_ground_diffuse</code></td>
+<td style="text-align: left;">The components of the irradiance on the front of the array, in W/m<sup>2</sup>, when transposed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>poa_front</code>, <code>poa_back</code>, <code>shaded_fraction_front</code></td>
+<td style="text-align: left;">On a bifacial array, the front and rear-side irradiance, in W/m<sup>2</sup>, and when transposed the shaded fraction of the front.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>effective_irradiance</code></td>
+<td style="text-align: left;">The irradiance the cells receive, in W/m<sup>2</sup>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>temp_cell</code></td>
+<td style="text-align: left;">The cell temperature, in °C.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>temp_air</code>, <code>wind_speed</code>, <code>temp_module</code></td>
+<td style="text-align: left;">The air temperature in °C and wind speed in m/s used, and the module temperature reading in °C, if there is one.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>zenith</code>, <code>azimuth</code></td>
+<td style="text-align: left;">The sun's zenith and azimuth angles, in degrees.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>aoi</code>, <code>surface_tilt</code>, <code>surface_azimuth</code></td>
+<td style="text-align: left;">The sun's angle of incidence on the array, and the array's tilt and azimuth, in degrees.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tracker_theta</code></td>
+<td style="text-align: left;">With <strong>Tracking</strong>, the tracker rotation angle, in degrees.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pdc0</code></td>
+<td style="text-align: left;">The <strong>DC Rating</strong>, in W.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>age</code>, <code>degradation_factor</code></td>
+<td style="text-align: left;">The array's age in years since the <strong>Install Date</strong>, and the fraction of the <strong>DC Rating</strong> remaining at that age.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>loss_percent</code></td>
+<td style="text-align: left;">The <strong>Loss Percent</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>date</code>, <code>zone</code>, <code>min_cos_zenith</code>, <code>max_zenith</code>, <code>albedo</code></td>
+<td style="text-align: left;">The date and time zone of the calculation, and the settings of the same name used.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bifaciality</code>, <code>gcr</code>, <code>height</code>, <code>pitch</code>, <code>shade_factor</code>, <code>transmission_factor</code>, <code>transposition_model</code></td>
+<td style="text-align: left;">On a bifacial array, the bifacial settings used.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, the east array in the <a href="#metadata-parameters">metadata example</a>, for a datum at 9am on
+19 November 2026 with a GHI reading of 600 W/m<sup>2</sup>, an air temperature of 17 °C, and a wind speed of
+2 m/s, has these results:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-11-19T09:00:00+13:00&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;zone&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Pacific/Auckland&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;irradiance_source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ghi&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;ghi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">600.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;dni&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">889.6671607054991</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;dhi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">102.74230868109538</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">56.01847633648743</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">89.71062300559339</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;min_cos_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.065</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;max_zenith&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">87.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_global&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">798.7724065674765</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_direct&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">671.2496401256591</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">127.52276644181742</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_sky_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">124.96720341349754</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;poa_ground_diffuse&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5555630283198765</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;aoi&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.0187153014971</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;surface_tilt&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">15.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;surface_azimuth&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">90.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;effective_irradiance&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">793.5178842981701</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;temp_air&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">17.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;wind_speed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;temp_cell&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">54.72330083750544</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;pdc0&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">6000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;age&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">5.71937029431896</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;degradation_factor&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9717384619416162</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;loss_percent&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">11.418206895118011</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;p_dc&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">3671.9312828967836</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;pac0&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">5000.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;p_ac&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">3533.504207879665</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;clipping&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Some example expressions with these results are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Property Type</th>
+<th style="text-align: left;">Expression</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>watts_expected</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(p_ac)</code></td>
+<td style="text-align: left;"><code>3534</code></td>
+<td style="text-align: left;">Replaces the <strong>Power Property</strong> value with a whole number.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>watts_expected_dc</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(p_dc)</code></td>
+<td style="text-align: left;"><code>3672</code></td>
+<td style="text-align: left;">Adds the expected DC power.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>irradiance_poa</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(poa_global, 1)</code></td>
+<td style="text-align: left;"><code>798.8</code></td>
+<td style="text-align: left;">Adds the irradiance on the array.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>temp_cell</code></td>
+<td style="text-align: left;">Instantaneous</td>
+<td style="text-align: left;"><code>round(temp_cell, 1)</code></td>
+<td style="text-align: left;"><code>54.7</code></td>
+<td style="text-align: left;">Adds the cell temperature.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>clipping</code></td>
+<td style="text-align: left;">Status</td>
+<td style="text-align: left;"><code>clipping ? 1 : 0</code></td>
+<td style="text-align: left;"><code>0</code></td>
+<td style="text-align: left;">Adds <code>1</code> when the inverter would be clipping, otherwise <code>0</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="multiple-arrays">Multiple arrays<a class="headerlink" href="#multiple-arrays" title="Permanent link">&para;</a></h2>
+<p>Each filter models a single array, with one orientation and one DC rating. For a site with several
+arrays, configure a filter for each array, each with its own <strong>Power Property</strong>, and add their
+expected power together with an <a href="../expression/">Expression filter</a>. The filters can share the
+characteristics common to the arrays through <a href="#metadata-parameters">metadata</a>.</p>
+<h3 id="one-irradiance-sensor">One irradiance sensor<a class="headerlink" href="#one-irradiance-sensor" title="Permanent link">&para;</a></h3>
+<p>When the arrays share one irradiance sensor, each array's filter applies to the same datum. For
+example, for the east and west arrays in the <a href="#metadata-parameters">metadata example</a>, with a
+weather station's datum stream with the source ID <code>/weather/1</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Filter</th>
+<th style="text-align: left;">Settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">PV Expected Power Calculator, for the east array</td>
+<td style="text-align: left;"><strong>Source ID</strong> <code>/weather/1</code>, <strong>Alternate Metadata Path</strong> <code>/pm/pv-arrays/east</code>, <strong>Power Property</strong> <code>watts_expected_east</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">PV Expected Power Calculator, for the west array</td>
+<td style="text-align: left;"><strong>Source ID</strong> <code>/weather/1</code>, <strong>Alternate Metadata Path</strong> <code>/pm/pv-arrays/west</code>, <strong>Power Property</strong> <code>watts_expected_west</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Expression</td>
+<td style="text-align: left;"><strong>Source ID</strong> <code>/weather/1</code>, with an expression for the <code>watts_expected</code> instantaneous property of <code>watts_expected_east + watts_expected_west</code></td>
+</tr>
+</tbody>
+</table>
+<p>Add the filters to a <a href="../chain/">Filter Chain</a> in that order, so the expression is evaluated after
+both arrays' expected power has been calculated.</p>
+<h3 id="a-sensor-for-each-array">A sensor for each array<a class="headerlink" href="#a-sensor-for-each-array" title="Permanent link">&para;</a></h3>
+<p>When each array has its own irradiance sensor, such as a reference cell in the plane of each
+array, each array's filter applies to its own sensor's datum. A <a href="../join/">Join filter</a> can then
+merge the datum into one, with a <strong>Source Property Mapping</strong> that gives each array's properties its
+own name. For example, a mapping <strong>Source ID</strong> of <code>/weather/(\w+)</code> with a <strong>Mapping</strong> of <code>{p}_{1}</code>
+maps the <code>watts_expected</code> property of the <code>/weather/east</code> datum to <code>watts_expected_east</code>. An
+Expression filter on the Join filter's <strong>Output Source ID</strong> can then add them together, as above.</p>
+<h3 id="shared-inverters">Shared inverters<a class="headerlink" href="#shared-inverters" title="Permanent link">&para;</a></h3>
+<p>The <strong>AC Rating</strong> clips an array's expected power at its inverter's limit, but a filter cannot
+see the other arrays that share the inverter. For arrays that share an inverter, leave the <strong>AC
+Rating</strong> empty on each array's filter, and clip the sum of their expected power in the expression
+instead. For example, for east and west arrays on one 9 kW inverter:</p>
+<div class="highlight"><pre><span></span><code>min(watts_expected_east + watts_expected_west, 9000)
+</code></pre></div>
+<p>Without an <strong>AC Rating</strong>, an array's expected power clips only when its DC power exceeds its <strong>DC
+Rating</strong>, which takes an effective irradiance above about 1130 W/m<sup>2</sup> at a cell temperature of
+25 °C. The result is close to modelling the arrays and inverter together: for an east-west roof of
+6 kW each way, on a clear midsummer day in Auckland, it gave 0.06% less energy on a 9 kW inverter,
+and 0.18% less on a 7 kW inverter. The difference is from the inverter efficiency, which the
+filters calculate at each array's load rather than the inverter's total load.</p>
+<h2 id="expected-energy">Expected energy<a class="headerlink" href="#expected-energy" title="Permanent link">&para;</a></h2>
+<p>A <a href="../virtual-meter/">Virtual Meter</a> filter can turn the expected power into expected energy, to
+compare with the energy an inverter or meter reports. For example, a virtual meter with these
+settings, on the same datum as the <strong>Power Property</strong>, adds a <code>wattHours_expected</code> property:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Property</td>
+<td style="text-align: left;"><code>watts_expected</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Property Type</td>
+<td style="text-align: left;"><code>Instantaneous</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Reading Property</td>
+<td style="text-align: left;"><code>wattHours_expected</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Time Unit</td>
+<td style="text-align: left;"><code>Hours</code></td>
+</tr>
+</tbody>
+</table>
+<p>Without a <strong>Reading Property</strong>, the meter's property would be named <code>watts_expectedHours</code>. Add the
+Virtual Meter after the expected power filters, and any expression that adds them together, in the
+same <a href="../chain/">Filter Chain</a>.</p>
+<p>The expected power is <code>0</code> at night, so the meter reading does not advance overnight. If the
+irradiance sensor stops reporting overnight, the meter reading advances across the gap from the
+last evening value, which is close to <code>0</code>, and the virtual meter's <strong>Max Age</strong> setting stops it
+advancing across a longer gap.</p>
+<h2 id="pvlib-server">pvlib server<a class="headerlink" href="#pvlib-server" title="Permanent link">&para;</a></h2>
+<p>SolarNodeOS runs a pvlib server on the node, installed with the
+<a href="https://github.com/SolarNetwork/solarnetwork/wiki/SolarNodeOS#solarnode-app-datumfilters-pvlib"><code>solarnode-app-datumfilters-pvlib</code></a> package, which this filter
+calls at the default <strong>Server URL</strong> of <code>http://127.0.0.1:8099</code>. The pvlib datum filters share the
+server, which keeps pvlib loaded so that each calculation is quick.</p>
+<p>The server starts when the first request arrives, so the first calculation takes longer, and stops
+after 30 minutes without a request. If the server cannot be reached, or returns an error, such as
+for an invalid reading, the filter logs the error and leaves the datum unchanged.</p>
+<h2 id="command">Command<a class="headerlink" href="#command" title="Permanent link">&para;</a></h2>
+<p>With an empty <strong>Server URL</strong>, the filter runs the <strong>Command</strong> for each datum instead, by default
+<code>/var/lib/solarnode/bin/pv-expected-power</code>. The PV characteristics and the readings are passed to
+the command as arguments, and the command prints the calculation results as JSON, the same results
+the server returns. Each run starts Python and loads pvlib afresh, which takes much longer than a
+request to the server, so the command is best suited to testing. For example, to calculate the
+expected power of the east array in the <a href="#metadata-parameters">metadata example</a>:</p>
+<div class="highlight"><pre><span></span><code>/var/lib/solarnode/bin/pv-expected-power<span class="w"> </span>--latitude<span class="w"> </span>-36.8509<span class="w"> </span>--longitude<span class="w"> </span><span class="m">174</span>.7645<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--zone<span class="w"> </span>Pacific/Auckland<span class="w"> </span>--array-tilt<span class="w"> </span><span class="m">15</span><span class="w"> </span>--array-azimuth<span class="w"> </span><span class="m">90</span><span class="w"> </span>--pdc0<span class="w"> </span><span class="m">6000</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--gamma-pdc<span class="w"> </span>-0.0035<span class="w"> </span>--racking<span class="w"> </span>close_mount_glass_glass<span class="w"> </span>--install-date<span class="w"> </span><span class="m">2021</span>-03-01<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--ac-rating<span class="w"> </span><span class="m">5000</span><span class="w"> </span>--date<span class="w"> </span><span class="m">2026</span>-11-19T09:00:00+13:00<span class="w"> </span>--irradiance<span class="w"> </span><span class="m">600</span><span class="w"> </span>--temp-air<span class="w"> </span><span class="m">17</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--wind-speed<span class="w"> </span><span class="m">2</span>
+</code></pre></div>
+<p>Run the command with <code>--help</code> to see all its options.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.annotate", "content.code.copy", "content.code.select", "navigation.indexes", "navigation.instant", "navigation.path", "navigation.tracking", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../js/open_in_new_tab.js"></script>
+      
+    
+  </body>
+</html>
