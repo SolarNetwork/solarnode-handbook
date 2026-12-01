@@ -12,7 +12,7 @@ and a [Virtual Meter](virtual-meter.md) can turn the expected power into
 [expected energy](#expected-energy).
 
 The filter uses the [pvlib][pvlib] library to model the array, and calculates the irradiance on the
-array the same way as the [POA Irradiance Calculator](pvlib.md). Each filter models one array, so a
+array the same way as the [POA Irradiance Calculator](pvlib-poai.md). Each filter models one array, so a
 site with several arrays configures one filter per array, as described in
 [Multiple arrays](#multiple-arrays).
 
@@ -211,7 +211,7 @@ ignored, so the value from an earlier source is used instead.
 
 !!! tip
 
-	The [POA Irradiance Calculator](pvlib.md) uses the same metadata keys, and ignores the keys it
+	The [POA Irradiance Calculator](pvlib-poai.md) uses the same metadata keys, and ignores the keys it
 	does not need, such as `pdc0`, so both filters can share the same metadata.
 
 The supported metadata parameters are:

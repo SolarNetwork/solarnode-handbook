@@ -84,7 +84,7 @@ Here is an example of node metadata. The metadata is both read by and published 
 3. A tariff schedule that can be used, for example, by the [Fixed Data](./datum-sources/fixed.md) and [Tariff Filter](./datum-filters/tariff.md) components.
 4. Version published by the [S3 Setup](https://github.com/SolarNetwork/solarnetwork-node/tree/develop/net.solarnetwork.node.setup.s3) plugin.
 5. Parameters used in node expressions to implement dynamic load management.
-6. Parameters used by the [POAI Calculator](./datum-filters/pvlib.md) component.
+6. Parameters used by the [POAI Calculator](./datum-filters/pvlib-poai.md) component.
 
 
 ## Metadata paths
@@ -103,7 +103,7 @@ metadata paths:
 | `/m/ssh-public-key` | The node's publish SSH key. |
 | `/pm/os/arch` | The node's CPU architecture, as published by the [OS Statistics](./datum-sources/os-stats.md) component. |
 | `/pm/cpd/schedule` | An array of arrays, representing a tariff schedule. This could be used by the [Tariff Filter](./datum-filters/tariff.md), for example. |
-| `/pm/pv-characteristics` | A parameters object. This could be used by the [POAI Calculator](./datum-filters/pvlib.md), for example. |
+| `/pm/pv-characteristics` | A parameters object. This could be used by the [POAI Calculator](./datum-filters/pvlib-poai.md), for example. |
 
 ## User Metadata Service
 

@@ -48,7 +48,7 @@ above `2000` W/m^2^ is an error: the filter logs it and leaves the datum unchang
 ## Settings
 
 <figure markdown>
-  ![pvlib filter component settings](../../images/users/datum-filters/pvlib-poa-filter-settings@2x.png){width=718 loading=lazy}
+  ![pvlib filter component settings](../../images/users/datum-filters/pvlib-poa-filter-settings@2x.png){width=1050 loading=lazy}
 </figure>
 
 In addition to the [Common Settings][datumfilter-common-settings], the following general settings are available:
