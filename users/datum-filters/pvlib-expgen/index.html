@@ -6537,8 +6537,9 @@ calculates the expected power at the datum's date in these steps:</p>
     has an <strong>Install Date</strong>, is scaled by the effective irradiance relative to 1000 W/m<sup>2</sup> and
     corrected for the cell temperature with the <strong>Temperature Coefficient</strong>, and for low light with
     any <strong>Low-Light Loss Percent</strong>, less the <strong>Loss Percent</strong> and any <strong>Wiring Loss Percent</strong>.</li>
-<li><strong>AC power:</strong> from the PVWatts inverter model, with the <strong>Inverter Efficiency</strong>, and clipped at
-    the <strong>AC Rating</strong>.</li>
+<li><strong>AC power:</strong> from the PVWatts inverter model, and clipped at the <strong>AC Rating</strong>. The inverter
+    efficiency varies with the power: it is the <strong>Inverter Efficiency</strong> at the inverter's full
+    rating, and falls at low power along a curve that has the same shape for every inverter.</li>
 </ol>
 <p>The filter then sets the <strong>Power Property</strong>, <code>watts_expected</code> by default, to the expected AC power,
 and evaluates any <a href="#expressions">Expressions</a>, which can use the values calculated along the way.
@@ -6558,6 +6559,9 @@ running, so the model does not include:</p>
 <p>Without a <strong>Low-Light Loss Percent</strong>, the model also takes the modules to be as efficient in low
 light as at 1000 W/m<sup>2</sup>, so the expected power reads a few percent high early and late in the
 day and under heavy cloud.</p>
+<p>The inverter efficiency curve is the same shape for every inverter. On a sunny day it gives much
+the same energy as an inverter's own curve, but inverters differ the most at low power, so on a
+dull day the expected power can be a few percent high or low.</p>
 <p>Actual power below the expected power is a reason to look for a cause, rather than proof of a
 fault.</p>
 </div>
@@ -6799,7 +6803,7 @@ module temperature reading outside <code>-60</code> to <code>120</code> °C, or 
 </tr>
 <tr>
 <td style="text-align: left;">Inverter Efficiency</td>
-<td style="text-align: left;">The nominal inverter efficiency, from <code>0</code> (exclusive) to <code>1</code>. Defaults to <code>0.96</code>.</td>
+<td style="text-align: left;">The inverter efficiency at its full rating, from <code>0</code> (exclusive) to <code>1</code>. The efficiency falls at low power along the PVWatts inverter curve: with <code>0.96</code> it is about 92% at a tenth of the rating. Use the CEC weighted efficiency from the inverter datasheet, or the average of its maximum and European efficiencies. For an array with its own inverter, set the <strong>AC Rating</strong> too, as the curve takes the inverter size from it. Defaults to <code>0.96</code>, which is low for many modern inverters: for a 98.7% inverter it makes the expected power about 2.7% low.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Loss Percent</td>
