@@ -48,8 +48,9 @@ calculates the expected power at the datum's date in these steps:
     has an **Install Date**, is scaled by the effective irradiance relative to 1000 W/m^2^ and
     corrected for the cell temperature with the **Temperature Coefficient**, and for low light with
     any **Low-Light Loss Percent**, less the **Loss Percent** and any **Wiring Loss Percent**.
- 6. **AC power:** from the PVWatts inverter model, with the **Inverter Efficiency**, and clipped at
-    the **AC Rating**.
+ 6. **AC power:** from the PVWatts inverter model, and clipped at the **AC Rating**. The inverter
+    efficiency varies with the power: it is the **Inverter Efficiency** at the inverter's full
+    rating, and falls at low power along a curve that has the same shape for every inverter.
 
 The filter then sets the **Power Property**, `watts_expected` by default, to the expected AC power,
 and evaluates any [Expressions](#expressions), which can use the values calculated along the way.
@@ -70,6 +71,10 @@ module and inverter parameters.
 	Without a **Low-Light Loss Percent**, the model also takes the modules to be as efficient in low
 	light as at 1000 W/m^2^, so the expected power reads a few percent high early and late in the
 	day and under heavy cloud.
+
+	The inverter efficiency curve is the same shape for every inverter. On a sunny day it gives much
+	the same energy as an inverter's own curve, but inverters differ the most at low power, so on a
+	dull day the expected power can be a few percent high or low.
 
 	Actual power below the expected power is a reason to look for a cause, rather than proof of a
 	fault.
@@ -166,7 +171,7 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Install Date       | The date the PV array was installed, like `2021-03-01`, to derate the **DC Rating** for its age by the **Degradation Rate**. Leave empty for no derating. |
 | Degradation Rate   | The annual degradation of the **DC Rating**, as a fraction from `0` to `0.1`, used with the **Install Date**. Defaults to `0.005`, or 0.5% a year. |
 | AC Rating          | The inverter AC rating, in W, where the expected power clips. Defaults to the **DC Rating** times the **Inverter Efficiency**. For an array that shares its inverter with others, leave this empty, and clip the sum of their expected power in an expression instead. See [Shared inverters](#shared-inverters) for more information. |
-| Inverter Efficiency | The nominal inverter efficiency, from `0` (exclusive) to `1`. Defaults to `0.96`. |
+| Inverter Efficiency | The inverter efficiency at its full rating, from `0` (exclusive) to `1`. The efficiency falls at low power along the PVWatts inverter curve: with `0.96` it is about 92% at a tenth of the rating. Use the CEC weighted efficiency from the inverter datasheet, or the average of its maximum and European efficiencies. For an array with its own inverter, set the **AC Rating** too, as the curve takes the inverter size from it. Defaults to `0.96`, which is low for many modern inverters: for a 98.7% inverter it makes the expected power about 2.7% low. |
 | Loss Percent       | The total DC losses, in percent, from `0` to `100`, such as for soiling, shading, wiring and mismatch. Defaults to `11.42`, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running. That includes 2% for wiring, so with a **Wiring Loss Percent** use `9.61` for the other default losses. |
 | Low-Light Loss Percent | How much lower the module efficiency is at 200 W/m^2^ than at 1000 W/m^2^, in percent, from `0` to `20`, from the module datasheet: for example `3` for a relative efficiency of 97% at 200 W/m^2^, or `5` for a 500 W module that makes 95 W at 200 W/m^2^ and 25 °C. The loss applies below 1000 W/m^2^, and most in the lowest light. Leave empty for the same efficiency at any irradiance, as in the standard PVWatts model. |
 | Wiring Loss Percent | The DC wiring loss at the **DC Rating**, in percent, from `0` to `20`. As resistive losses do, it falls in proportion to the power, so `2` is a 1% loss at half the **DC Rating**, whereas the **Loss Percent** is the same at any power. Take the wiring loss out of the **Loss Percent** when using it. Leave empty to include any wiring loss in the **Loss Percent**. |
