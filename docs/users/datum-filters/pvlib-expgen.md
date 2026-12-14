@@ -48,9 +48,12 @@ calculates the expected power at the datum's date in these steps:
     has an **Install Date**, is scaled by the effective irradiance relative to 1000 W/m^2^ and
     corrected for the cell temperature with the **Temperature Coefficient**, and for low light with
     any **Low-Light Loss Percent**, less the **Loss Percent** and any **Wiring Loss Percent**.
- 6. **AC power:** from the PVWatts inverter model, and clipped at the **AC Rating**. The inverter
-    efficiency varies with the power: it is the **Inverter Efficiency** at the inverter's full
-    rating, and falls at low power along a curve that has the same shape for every inverter.
+ 6. **AC power:** from an inverter model, and clipped at the **AC Rating**. The inverter
+    efficiency varies with the power. By default it is the **Inverter Efficiency** at the inverter's
+    full rating, and falls at low power along the PVWatts inverter model's curve, which has the
+    same shape for every inverter. With an **Inverter Efficiency Curve** from the inverter
+    datasheet, pvlib's Sandia inverter model is fitted to it instead. See
+    [Inverter efficiency curve](#inverter-efficiency-curve) for the details.
 
 The filter then sets the **Power Property**, `watts_expected` by default, to the expected AC power,
 and evaluates any [Expressions](#expressions), which can use the values calculated along the way.
@@ -72,9 +75,10 @@ module and inverter parameters.
 	light as at 1000 W/m^2^, so the expected power reads a few percent high early and late in the
 	day and under heavy cloud.
 
-	The inverter efficiency curve is the same shape for every inverter. On a sunny day it gives much
-	the same energy as an inverter's own curve, but inverters differ the most at low power, so on a
-	dull day the expected power can be a few percent high or low.
+	Without an **Inverter Efficiency Curve**, the inverter efficiency falls at low power along the
+	same curve for every inverter. On a sunny day that gives much the same energy as an inverter's
+	own curve, but inverters differ the most at low power, so on a dull day the expected power can
+	be a few percent high or low.
 
 	Actual power below the expected power is a reason to look for a cause, rather than proof of a
 	fault.
@@ -119,6 +123,34 @@ was modelled from.
 An irradiance reading above `2000` W/m^2^, an air temperature reading outside `-60` to `70` °C, a
 module temperature reading outside `-60` to `120` °C, or a wind speed reading outside `0` to
 `100` m/s is an error: the filter logs it and leaves the datum unchanged.
+
+### Inverter efficiency curve
+
+Without an **Inverter Efficiency Curve**, the filter uses the PVWatts inverter model, whose
+efficiency falls at low power along a curve that has the same shape for every inverter. An
+**Inverter Efficiency Curve** gives the inverter's own efficiency at a set of loads instead, from
+its datasheet, such as at the loads of the CEC or European efficiency tests. For example, for an
+inverter that is 96.2%, 97.6%, 97.9%, 98.1%, 98.0% and 97.8% efficient at 10%, 20%, 30%, 50%, 75%
+and 100% of its AC rating, the **Inverter Efficiency Curve** would be:
+
+```
+10=96.2, 20=97.6, 30=97.9, 50=98.1, 75=98.0, 100=97.8
+```
+
+pvlib's Sandia inverter model is then fitted to the curve. At a given DC voltage the model is a
+quadratic of the AC power in the DC power, so it passes through 3 points exactly and close to more,
+and runs smoothly between them and below the lowest. A datasheet often gives a curve at several DC
+voltages: use the one at the nominal voltage, as the fitted model does not vary with the voltage.
+Give points across the whole range of loads, including low ones, where inverters differ the most.
+The loads are percentages of the **AC Rating**, so for an array with its own inverter set the **AC
+Rating** too.
+
+An **Inverter Efficiency Curve**, from the settings or metadata, replaces any **Inverter
+Efficiency**, from either. The curve covers the inverter only, so any **Low-Light Loss Percent**,
+for the modules, still applies. A curve with fewer than 3 points, a load or efficiency out of
+range, or a load given twice is logged and ignored, so the **Inverter Efficiency** applies instead.
+A curve the quadratic cannot fit, such as one whose fit reaches 100% efficiency, is an error: the
+filter logs it and leaves the datum unchanged.
 
 ## Settings
 
@@ -170,8 +202,9 @@ In addition to the [Common Settings][datumfilter-common-settings], the following
 | Racking            | How the modules are mounted, which sets the parameters of the cell temperature model: **Open rack, glass-polymer modules** (the default), **Open rack, glass-glass modules**, **Close roof mount, glass-glass modules**, or **Insulated back, glass-polymer modules**. |
 | Install Date       | The date the PV array was installed, like `2021-03-01`, to derate the **DC Rating** for its age by the **Degradation Rate**. Leave empty for no derating. |
 | Degradation Rate   | The annual degradation of the **DC Rating**, as a fraction from `0` to `0.1`, used with the **Install Date**. Defaults to `0.005`, or 0.5% a year. |
-| AC Rating          | The inverter AC rating, in W, where the expected power clips. Defaults to the **DC Rating** times the **Inverter Efficiency**. For an array that shares its inverter with others, leave this empty, and clip the sum of their expected power in an expression instead. See [Shared inverters](#shared-inverters) for more information. |
-| Inverter Efficiency | The inverter efficiency at its full rating, from `0` (exclusive) to `1`. The efficiency falls at low power along the PVWatts inverter curve: with `0.96` it is about 92% at a tenth of the rating. Use the CEC weighted efficiency from the inverter datasheet, or the average of its maximum and European efficiencies. For an array with its own inverter, set the **AC Rating** too, as the curve takes the inverter size from it. Defaults to `0.96`, which is low for many modern inverters: for a 98.7% inverter it makes the expected power about 2.7% low. |
+| AC Rating          | The inverter AC rating, in W, where the expected power clips. Defaults to the **DC Rating** times the **Inverter Efficiency**, or times the full-load efficiency of the **Inverter Efficiency Curve**. For an array that shares its inverter with others, leave this empty, and clip the sum of their expected power in an expression instead. See [Shared inverters](#shared-inverters) for more information. |
+| Inverter Efficiency | The inverter efficiency at its full rating, from `0` (exclusive) to `1`. The efficiency falls at low power along the PVWatts inverter curve: with `0.96` it is about 92% at a tenth of the rating. Use the CEC weighted efficiency from the inverter datasheet, or the average of its maximum and European efficiencies. For an array with its own inverter, set the **AC Rating** too, as the curve takes the inverter size from it. Defaults to `0.96`, which is low for many modern inverters: for a 98.7% inverter it makes the expected power about 2.7% low. Not used with an **Inverter Efficiency Curve**. |
+| Inverter Efficiency Curve | The inverter efficiency at a set of loads, from the inverter datasheet, to use in place of the **Inverter Efficiency**: a comma-delimited list of at least 3 `load=efficiency` pairs, like `10=96.2, 20=97.6, 30=97.9, 50=98.1, 75=98.0, 100=97.8`. Each is the efficiency in percent, from `50` to `100` (exclusive), at the nominal DC voltage, at a load in percent of the **AC Rating**, greater than `0` up to `100`. pvlib's Sandia inverter model is fitted to the curve. For an array with its own inverter, set the **AC Rating** too, as the loads are percentages of it. Leave empty to use the **Inverter Efficiency**. See [Inverter efficiency curve](#inverter-efficiency-curve) for more information. |
 | Loss Percent       | The total DC losses, in percent, from `0` to `100`, such as for soiling, shading, wiring and mismatch. Defaults to `11.42`, the PVWatts default losses without their 3% for availability, as an outage is not a loss while the array is running. That includes 2% for wiring, so with a **Wiring Loss Percent** use `9.61` for the other default losses. |
 | Low-Light Loss Percent | How much lower the module efficiency is at 200 W/m^2^ than at 1000 W/m^2^, in percent, from `0` to `20`, from the module datasheet: for example `3` for a relative efficiency of 97% at 200 W/m^2^, or `5` for a 500 W module that makes 95 W at 200 W/m^2^ and 25 °C. The loss applies below 1000 W/m^2^, and most in the lowest light. Leave empty for the same efficiency at any irradiance, as in the standard PVWatts model. |
 | Wiring Loss Percent | The DC wiring loss at the **DC Rating**, in percent, from `0` to `20`. As resistive losses do, it falls in proportion to the power, so `2` is a 1% loss at half the **DC Rating**, whereas the **Loss Percent** is the same at any power. Take the wiring loss out of the **Loss Percent** when using it. Leave empty to include any wiring loss in the **Loss Percent**. |
@@ -279,6 +312,7 @@ The supported metadata parameters are:
 | `degradationRate`    | **Degradation Rate**, from `0` to `0.1` |
 | `acRating`           | **AC Rating**, in W, greater than `0` |
 | `inverterEfficiency` | **Inverter Efficiency**, from `0` (exclusive) to `1` |
+| `inverterEfficiencyCurve` | **Inverter Efficiency Curve**, as text like `10=96.2, 50=98.1, 100=97.8`, or an object of loads to efficiencies like `{"10": 96.2, "50": 98.1, "100": 97.8}`; it replaces any `inverterEfficiency` |
 | `lossPercent`        | **Loss Percent**, from `0` to `100` |
 | `lossLowLightPercent` | **Low-Light Loss Percent**, from `0` to `20` |
 | `lossWiringPercent`  | **Wiring Loss Percent**, from `0` to `20` |
@@ -300,7 +334,7 @@ The available calculation results properties are:
 |:-----------|:------------|
 | `p_ac` | The expected AC power, in W. |
 | `p_dc` | The expected DC power, in W. |
-| `pac0` | The AC power limit of the inverter, in W: the **AC Rating**, or the **DC Rating** times the **Inverter Efficiency**. |
+| `pac0` | The AC power limit of the inverter, in W: the **AC Rating**, or the **DC Rating** times the **Inverter Efficiency**, or times the full-load efficiency of the **Inverter Efficiency Curve**. |
 | `clipping` | `true` if the expected AC power has reached `pac0`, otherwise `false`. |
 | `irradiance_source` | Where the irradiance on the array came from: `ghi`, `poa`, or `ghi_from_poa`. See [Irradiance readings](#irradiance-readings). |
 | `irradiance_source_back` | On a bifacial array, where the irradiance on the rear came from: `poa` for a **Rear POA Property** reading, otherwise `ghi` or `ghi_from_poa`. |
